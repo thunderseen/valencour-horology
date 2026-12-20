@@ -91,11 +91,12 @@
     bagTab: 'bag',
 
     // Dedicated Full-Page Realistic Mockup State
+    landingGalleryFilter: 'all', // 'all' | 'men' | 'women'
     mockupTab: 'body', // 'body' | 'watch'
     mockupListScope: 'men', // 'men' | 'women' | 'all'
     mockupWatchId: 'm19',
     autoPlay: true,
-    autoIntervalMs: 3800,
+    autoIntervalMs: 4200,
     autoLastSwitch: performance.now(),
     mockup: {
       gender: 'men',
@@ -173,14 +174,13 @@
         state.mockup.gender = targetWatch.gender;
         state.mockupListScope = targetWatch.gender;
         state.mockup.caseDiameter = targetWatch.caseDiameter;
-        state.mockup.companionJewelry = targetWatch.gender === 'women';
+        state.mockup.companionJewelry = false;
         state.mockup.metalKey = 'keep';
         state.mockup.dialId = 'keep';
         state.mockup.bezelId = 'keep';
         state.mockup.strapId = 'keep';
         WRIST.triggerWatchTransition(opts.watchId ? prevWatch : null, targetWatch.id, state.mockup);
       }
-      // Enable smooth automatic transitional showcase when entering from center icon
       state.autoPlay = opts.autoPlay !== undefined ? opts.autoPlay : !opts.watchId;
       state.autoLastSwitch = performance.now();
     }
@@ -203,25 +203,17 @@
     state.mockupWatchId = next.id;
     state.mockup.gender = next.gender;
     state.mockup.caseDiameter = next.caseDiameter;
-    state.mockup.companionJewelry = next.gender === 'women';
+    if (genderChanged) state.mockup.companionJewelry = false;
     state.mockup.metalKey = 'keep';
     state.mockup.dialId = 'keep';
     state.mockup.bezelId = 'keep';
     state.mockup.strapId = 'keep';
     state.autoLastSwitch = performance.now();
 
-    if (!fromAuto) {
-      // User picked a specific watch manually — pause auto-cycle so they can inspect & customize it peacefully!
-      state.autoPlay = false;
-    }
+    if (!fromAuto) state.autoPlay = false;
 
-    // Trigger smooth 60fps drop-in transitional landing on the real hand!
     WRIST.triggerWatchTransition(prev, next.id, state.mockup);
-
-    if (genderChanged) {
-      syncBodyTheme();
-    }
-
+    if (genderChanged) syncBodyTheme();
     updateMockupHudAndHighlights();
 
     if (scrollToStage) {
@@ -245,15 +237,12 @@
       const cv = document.getElementById('wristMockupCanvas');
       const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[0];
 
-      // Auto-Transition Runway progression
       if (state.autoPlay) {
         const elapsed = performance.now() - state.autoLastSwitch;
         const pct = Math.min(100, (elapsed / state.autoIntervalMs) * 100);
         const bar = document.getElementById('autoProgressFill');
         if (bar) bar.style.width = `${pct.toFixed(1)}%`;
-        if (elapsed >= state.autoIntervalMs) {
-          stepMockupWatch(1, true);
-        }
+        if (elapsed >= state.autoIntervalMs) stepMockupWatch(1, true);
       } else {
         const bar = document.getElementById('autoProgressFill');
         if (bar) bar.style.width = '0%';
@@ -287,9 +276,19 @@
     const caseReadout = document.getElementById('caseSizeReadout');
 
     if (kicker) kicker.textContent = `${w.maison} • ${w.ref} • DEMAND ${w.demandScore}/100 (${w.yoyTrend})`;
-    if (title) title.textContent = w.name;
+    if (title) {
+      title.textContent = w.name;
+      title.classList.remove('hud-swap-anim');
+      void title.offsetWidth;
+      title.classList.add('hud-swap-anim');
+    }
     if (meta) meta.textContent = `${state.mockup.caseDiameter}mm • ${w.caseMaterial} • ${w.dialName} • ${w.caliber}`;
-    if (price) price.textContent = formatUSD(built._bespokePrice);
+    if (price) {
+      price.textContent = formatUSD(built._bespokePrice);
+      price.classList.remove('hud-swap-anim');
+      void price.offsetWidth;
+      price.classList.add('hud-swap-anim');
+    }
     if (inspectBtn) inspectBtn.dataset.id = w.id;
     if (addBtn) addBtn.dataset.id = w.id;
     if (caseSlider) caseSlider.value = String(state.mockup.caseDiameter);
@@ -390,11 +389,20 @@
   }
 
   // =========================================================================
-  // VIEW 1: SPLIT LANDING PAGE
+  // VIEW 1: DUAL-PAGE LANDING (PAGE 1: SPLIT SCREEN  |  PAGE 2: MAISON DETAILS & STYLISH GALLERY)
   // =========================================================================
   function renderLanding() {
     const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
+    const bn = state.lang === 'bn';
+
+    const signatureIds = ['m19', 'w07', 'm22', 'w09', 'm28', 'w11', 'm31', 'w12', 'm33', 'w14', 'm36', 'w15'];
+    const allSigs = signatureIds.map(id => CAT.ALL_WATCHES.find(w => w.id === id)).filter(Boolean);
+    const visibleSigs = state.landingGalleryFilter === 'all'
+      ? allSigs
+      : allSigs.filter(w => w.gender === state.landingGalleryFilter);
+
     return `
+      <!-- LANDING PAGE 1: ICONIC 50/50 SPLIT SCREEN -->
       <main class="landing-view" id="landingView">
         <header class="landing-topbar">
           <div class="brand-crest">
@@ -452,7 +460,206 @@
           </button>
           <span class="medallion-label">${t('centerMockupTitle')} • ${t('centerMockupSub')}</span>
         </div>
+
+        <!-- SCROLL DOWN CUE TO LANDING PAGE 2 (MAISON DETAILS & STYLISH GALLERY) -->
+        <button id="landingScrollCueBtn" class="landing-scroll-cue" data-action="scroll-landing-details">
+          <span>${bn ? 'নিচে বিস্তারিত ও ঘড়ির গ্যালারি দেখুন' : 'Explore Maison Details & Watch Gallery'}</span>
+          <span>↓</span>
+        </button>
       </main>
+
+      <!-- LANDING PAGE 2: MAISON DETAILS, MACRO PHOTO GALLERY & STYLISH SIGNATURE SHOWCASE -->
+      <div id="landingDetailsPage" class="landing-details-page">
+        <!-- PART 2A: MAISON HERITAGE & HOROLOGY DETAILS -->
+        <section class="landing-section-wrap">
+          <div class="maison-details-grid">
+            <div>
+              <div class="hero-kicker">${bn ? 'মেইসন ভ্যালেনকোর • জেনেভা ১৮৮৪' : 'THE HOUSE OF VALENCOUR • GENÈVE 1884'}</div>
+              <h2 class="maison-details-title">${bn ? 'দুটি অভিজাত দুনিয়া, এক সুইস হরোলজি মাস্টারপিস' : 'Two Distinct Worlds. One Geneva Horological Legacy.'}</h2>
+              <p class="maison-details-copy">
+                ${bn
+                  ? '১৮৮৪ সাল থেকে জেনেভায় হাতে তৈরি প্রতিটি মেইসন ভ্যালেনকোর ঘড়ি সময় ও আভিজাত্যের প্রতীক। বাম গ্যালারিতে নারীদের জন্য রয়েছে ১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল এবং ভিভিএস১ ডায়মন্ড খচিত ১৫টি হাই-জুয়েলারি ঘড়ি; আর ডান গ্যালারিতে পুরুষদের জন্য রয়েছে ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল স্পোর্টস ও বিরল ফ্লাইং ট্যুরবিলনসহ ৩৬টি লাক্সারি ঘড়ি। সাথে থাকছে রিয়েল মানুষের হাতে ট্রানজিশনাল মকআপ এবং বাংলা-ইংরেজি AI ডিমান্ড কনসিয়ার্জ।'
+                  : 'Crafted in Geneva since 1884, Maison Valencour unites luminous Haute Joaillerie for Women with architectural Haute Horlogerie for Men. Every timepiece is priced transparently in USD ($), tracked with live collector demand analytics, and available for immediate photorealistic wrist fitting in our Transitional Mockup Atelier.'}
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'রিয়েল হাতে ট্রানজিশন মকআপ দেখুন' : 'Launch Real-Hand Mockup'}</button>
+                <button class="btn-secondary" data-action="go-men">${bn ? 'ছেলেদের ৩৬টি ঘড়ি' : 'Men’s Collection (36)'}</button>
+                <button class="btn-secondary" data-action="go-women">${bn ? 'মেয়েদের ১৫টি ঘড়ি' : 'Women’s Collection (15)'}</button>
+              </div>
+            </div>
+
+            <div class="maison-stats-grid">
+              <div class="maison-stat-box">
+                <span class="stat-num">1884</span>
+                <span class="stat-lbl">${bn ? 'জেনেভা ঐতিহ্য' : 'Founded in Genève'}</span>
+              </div>
+              <div class="maison-stat-box">
+                <span class="stat-num">51</span>
+                <span class="stat-lbl">${bn ? 'এক্সক্লুসিভ লাক্সারি ঘড়ি' : 'Curated Luxury Pieces'}</span>
+              </div>
+              <div class="maison-stat-box">
+                <span class="stat-num">$1.8k–$485k</span>
+                <span class="stat-lbl">${bn ? 'ডলারে প্রাইস রেঞ্জ' : 'Full USD Spectrum'}</span>
+              </div>
+              <div class="maison-stat-box">
+                <span class="stat-num">+34%</span>
+                <span class="stat-lbl">${bn ? 'সর্বোচ্চ বার্ষিক ভ্যালু গ্রোথ' : 'Peak Collector Appreciation'}</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PART 2B: PHOTOREALISTIC EDITORIAL MACRO GALLERY -->
+        <section class="landing-section-wrap">
+          <div class="signature-header-row">
+            <div>
+              <div class="hero-kicker">${bn ? 'স্টুডিও ফটোগ্রাফি গ্যালারি' : 'ATELIER MACRO PHOTOGRAPHY'}</div>
+              <h2 class="maison-details-title" style="margin:6px 0 0;">${bn ? 'লাক্সারি ঘড়ির ক্লোজ-আপ ক্রাফটসম্যানশিপ' : 'Studio Photography & Micro-Engineering'}</h2>
+            </div>
+            <button class="btn-secondary" data-action="open-mockup">${bn ? 'হাতে পরে দেখুন →' : 'Try Any Watch on Real Hand →'}</button>
+          </div>
+
+          <div class="editorial-mosaic">
+            <article class="mosaic-card span-6" data-action="try-watch" data-id="m28">
+              <img src="./images/men-editorial.jpg" alt="Openworked Titanium Skeleton Chronograph on Obsidian Slate" />
+              <div class="mosaic-caption">
+                <span class="mc-tag">POUR LUI • TITANIUM & ANTIQUE GOLD</span>
+                <h3>Squelette Openworked Architecture</h3>
+                <p>Hand-chamfered anthracite bridges, golden escapement gears & alligator leather • $56,000 USD</p>
+              </div>
+            </article>
+
+            <article class="mosaic-card span-6" data-action="try-watch" data-id="w07">
+              <img src="./images/women-editorial.jpg" alt="18k Rose Gold Mother-of-Pearl Diamond Watch on Champagne Silk" />
+              <div class="mosaic-caption">
+                <span class="mc-tag">POUR ELLE • 18K ROSE GOLD & VVS1 DIAMONDS</span>
+                <h3>Haute Joaillerie Mother-of-Pearl</h3>
+                <p>Iridescent natural pearl dial framed by 60 brilliant-cut bezel diamonds on travertine & silk • $11,800 USD</p>
+              </div>
+            </article>
+
+            <article class="mosaic-card span-3" data-action="try-watch" data-id="m36">
+              <img src="./images/gallery-skeleton-macro.jpg" alt="Skeleton Mechanical Movement Macro" />
+              <div class="mosaic-caption">
+                <span class="mc-tag">CALIBER MACRO</span>
+                <h3>Exposed Gear Train</h3>
+                <p>Hand-beveled bridges & ruby chatons</p>
+              </div>
+            </article>
+
+            <article class="mosaic-card span-3" data-action="try-watch" data-id="w15">
+              <img src="./images/gallery-diamond-macro.jpg" alt="Diamond Set Bezel Macro" />
+              <div class="mosaic-caption">
+                <span class="mc-tag">GEM-SETTING</span>
+                <h3>VVS1 Diamond Halo</h3>
+                <p>Micro-pavé precision in 18k gold</p>
+              </div>
+            </article>
+
+            <article class="mosaic-card span-3" data-action="try-watch" data-id="m30">
+              <img src="./images/gallery-titanium-macro.jpg" alt="Brushed Titanium Case and Alligator Strap" />
+              <div class="mosaic-caption">
+                <span class="mc-tag">CASEWORK</span>
+                <h3>Satin Titanium & Leather</h3>
+                <p>Beveled lugs & saddle-stitched alligator</p>
+              </div>
+            </article>
+
+            <article class="mosaic-card span-3" data-action="try-watch" data-id="w08">
+              <img src="./images/gallery-rosegold-macro.jpg" alt="18k Rose Gold Jewelry Bracelet" />
+              <div class="mosaic-caption">
+                <span class="mc-tag">BRACELET CRAFT</span>
+                <h3>Fluid Rose Gold Links</h3>
+                <p>Mirror-polished multi-link articulation</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY (12 CURATED MASTERPIECES) -->
+        <section class="landing-section-wrap">
+          <div class="signature-header-row">
+            <div>
+              <div class="hero-kicker">${bn ? 'সিগনেচার কালেকশন শোকেস' : 'CURATED SIGNATURE MASTERPIECES'}</div>
+              <h2 class="maison-details-title" style="margin:6px 0 0;">${bn ? 'সবচেয়ে জনপ্রিয় ও হাই-ডিমান্ড লাক্সারি ঘড়ি' : 'Iconic Men’s & Women’s Editions in USD'}</h2>
+            </div>
+            <div class="world-switcher">
+              <button class="world-tab ${state.landingGalleryFilter === 'all' ? 'active' : ''}" data-action="landing-sig-filter" data-val="all">${bn ? 'সব (১২)' : 'All (12)'}</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'men' ? 'active' : ''}" data-action="landing-sig-filter" data-val="men">${bn ? 'ছেলেদের (৬)' : 'Pour Lui (6)'}</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'women' ? 'active' : ''}" data-action="landing-sig-filter" data-val="women">${bn ? 'মেয়েদের (৬)' : 'Pour Elle (6)'}</button>
+            </div>
+          </div>
+
+          <div class="signature-grid">
+            ${visibleSigs.map(w => `
+              <article class="pedestal-card ${w.gender === 'women' ? 'is-women-pedestal' : ''}">
+                <div class="watch-card-top">
+                  <span class="demand-tag">★ ${w.demandScore}/100 • ${w.demandLabel}</span>
+                  <span class="demand-tag" style="color:var(--success);border-color:rgba(69,168,122,0.3);">${w.yoyTrend}</span>
+                </div>
+                <div class="pedestal-stage" data-action="try-watch" data-id="${w.id}">
+                  <canvas class="watch-card-canvas" data-render-watch="${w.id}" width="240" height="290"></canvas>
+                </div>
+                <div class="watch-body">
+                  <div class="watch-maison">${w.maison} • ${w.gender === 'women' ? 'Pour Elle' : 'Pour Lui'}</div>
+                  <h3 class="watch-name" data-action="open-dossier" data-id="${w.id}">${w.name}</h3>
+                  <div class="watch-specs-line">${w.caseDiameter}mm • ${w.caseMaterial} • ${w.dialName}</div>
+                  <div class="watch-price-row">
+                    <span class="watch-price">${formatUSD(w.price)}</span>
+                    <span class="watch-trend">${w.waitlist}</span>
+                  </div>
+                  <div class="watch-card-actions">
+                    <button class="card-btn card-btn-try" data-action="try-watch" data-id="${w.id}">${wristIconSvg(14)} <span>${t('tryOnWrist')}</span></button>
+                    <button class="card-btn card-btn-bag" data-action="open-dossier" data-id="${w.id}"><span>Specs</span></button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:34px;">
+            <button class="btn-primary" data-action="go-men">${bn ? 'ছেলেদের সম্পূর্ণ ৩৬টি ঘড়ি দেখুন →' : 'View All 36 Men’s Watches →'}</button>
+            <button class="btn-secondary" data-action="go-women">${bn ? 'মেয়েদের সম্পূর্ণ ১৫টি ঘড়ি দেখুন →' : 'View All 15 Women’s Watches →'}</button>
+          </div>
+        </section>
+
+        <!-- PART 2D: REAL-HAND MOCKUP & LIVE AI WATCH CONCIERGE SPOTLIGHT -->
+        <section class="landing-section-wrap" style="padding-bottom:76px;">
+          <div class="experience-duo-grid">
+            <div class="experience-box">
+              <div>
+                <div class="hero-kicker">${bn ? 'রিয়েল হ্যান্ড ট্রানজিশন স্টুডিও' : 'PHOTOREALISTIC WRIST ATELIER'}</div>
+                <h3 class="serif" style="font-size:1.85rem;margin:6px 0 8px;line-height:1.12;">${bn ? 'বডি কালার ও অটো ট্রানজিশনাল হ্যান্ড মকআপ' : 'Live Transitional Fitting on Real Hands'}</h3>
+                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 16px;">${bn ? 'যেকোনো বডি কালারে (Porcelain থেকে Ebony) আসল মানুষের হাতে ঘড়িগুলো অটোমেটিক ট্রানজিশন হয়ে বসতে দেখুন এবং নিচের সম্পূর্ণ লিস্ট থেকে ঘড়ি বেছে নিন।' : 'Preview any of our 51 watches landing seamlessly onto real studio-lit Men’s & Women’s hands with live skin-tone calibration and bespoke watch customization.'}</p>
+              </div>
+              <img class="experience-thumb" src="./images/men-wrist-tan.jpg" alt="Photorealistic Human Wrist Studio" />
+              <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'মকআপ স্টুডিও চালু করুন →' : 'Open Realistic Wrist Mockup →'}</button>
+            </div>
+
+            <div class="experience-box">
+              <div>
+                <div class="hero-kicker">${bn ? 'এআই ওয়াচ ও ডিমান্ড এপিআই' : 'AI HOROLOGY CONCIERGE API'}</div>
+                <h3 class="serif" style="font-size:1.85rem;margin:6px 0 8px;line-height:1.12;">${bn ? 'পছন্দ ও মার্কেট ডিমান্ড অনুযায়ী স্মার্ট সার্চ' : 'Discover High-Demand Pieces Instantly'}</h3>
+                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 18px;">${bn ? 'আপনার বাজেট ($), উপলক্ষ বা কোন ঘড়ির মার্কেট ডিমান্ড সবচেয়ে বেশি — বাংলা বা English-এ লিখে সার্চ করুন। আমাদের AI API সাথে সাথে ম্যাচিং ঘড়ির কার্ড খুঁজে দেবে।' : 'Ask in English or বাংলা about USD budgets, skin-tone contrast, collector waitlists, or YoY appreciation. Powered by our live REST AI endpoint POST /api/ai/watch-search.'}</p>
+              </div>
+
+              <form class="hero-ai-bar" id="landingAiForm" style="max-width:none;">
+                ${sparkleIconSvg(16)}
+                <input id="landingAiInput" type="text" placeholder="${t('heroSearchPlaceholder')}" />
+                <button type="submit" class="btn-primary">${bn ? 'সার্চ' : 'Search'}</button>
+              </form>
+
+              <div class="ai-quick-prompts">
+                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="আমার বাজেট $15,000 এর মধ্যে সবচেয়ে হাই ডিমান্ড ছেলেদের ঘড়ি দেখাও">🇧🇩 $15k হাই ডিমান্ড (ছেলে)</button>
+                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="মেয়েদের জন্য রোজ গোল্ড ডায়মন্ড ঘড়ি $20,000 এর নিচে">🇧🇩 রোজ গোল্ড ডায়মন্ড (মেয়ে)</button>
+                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="Highest market demand investment tourbillon watches">Top Investment Grails</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        ${renderFooter()}
+      </div>
     `;
   }
 
@@ -1304,8 +1511,14 @@
     else if (state.route === 'mockup') root.innerHTML = renderMockupPage();
     else root.innerHTML = renderBoutique();
 
-    if (state.route !== 'landing') {
-      paintAllVisibleWatchCanvases();
+    paintAllVisibleWatchCanvases();
+
+    if (state.route === 'landing') {
+      document.getElementById('landingAiForm')?.addEventListener('submit', e => {
+        e.preventDefault();
+        openAiDrawer(document.getElementById('landingAiInput')?.value || '');
+      });
+    } else {
       bindSharedInputs();
     }
     if (state.route === 'mockup') {
@@ -1382,6 +1595,21 @@
       case 'go-women': navigate('women'); break;
       case 'go-men': navigate('men'); break;
 
+      case 'scroll-landing-details': {
+        const el = document.getElementById('landingDetailsPage');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      }
+
+      case 'landing-sig-filter':
+        state.landingGalleryFilter = val;
+        renderApp();
+        break;
+
+      case 'landing-ai-quick':
+        openAiDrawer(val);
+        break;
+
       case 'open-mockup': {
         const preferredGender = state.route === 'women' ? 'women' : 'men';
         navigate('mockup', { gender: preferredGender, autoPlay: true });
@@ -1420,7 +1648,7 @@
         const prev = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId);
         state.mockupWatchId = first.id;
         state.mockup.caseDiameter = first.caseDiameter;
-        state.mockup.companionJewelry = g === 'women';
+        state.mockup.companionJewelry = false;
         state.mockup.metalKey = 'keep'; state.mockup.dialId = 'keep'; state.mockup.bezelId = 'keep'; state.mockup.strapId = 'keep';
         WRIST.triggerWatchTransition(prev, first.id, state.mockup);
         renderApp();
