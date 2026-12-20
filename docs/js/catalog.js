@@ -842,6 +842,45 @@
     }
   ];
 
+  // Curated genuine studio-lit luxury watch transparent PNG cutouts (16 Men's + 10 Women's)
+  // Centered cleanly at (0.5, 0.5) on 520x660 with calibrated caseDiaFrac for pixel-exact wrist fitting.
+  const REAL_WATCH_PHOTOS = {
+    m01: { photoUrl: './images/watches/m01-code1159.png',     caseDiaFrac: 0.5423 },
+    m02: { photoUrl: './images/watches/m02-breguet.png',      caseDiaFrac: 0.5423 },
+    m03: { photoUrl: './images/watches/m03-submariner.png',   caseDiaFrac: 0.5423 },
+    m04: { photoUrl: './images/watches/m04-navitimer.png',    caseDiaFrac: 0.5423 },
+    m08: { photoUrl: './images/watches/m08-panda-chrono.png', caseDiaFrac: 0.5423 },
+    m11: { photoUrl: './images/watches/m11-carbon-noir.png',  caseDiaFrac: 0.5423 },
+    m13: { photoUrl: './images/watches/m13-panerai.png',      caseDiaFrac: 0.5423 },
+    m15: { photoUrl: './images/watches/m15-speedmaster.png',  caseDiaFrac: 0.5423 },
+    m20: { photoUrl: './images/watches/m20-patrimony.png',    caseDiaFrac: 0.5423 },
+    m24: { photoUrl: './images/watches/m24-gold-rubber.png',  caseDiaFrac: 0.5423 },
+    m25: { photoUrl: './images/watches/m25-royaloak-gold.png',caseDiaFrac: 0.5423 },
+    m28: { photoUrl: './images/watches/m28-royaloak-skel.png',caseDiaFrac: 0.5423 },
+    m30: { photoUrl: './images/watches/m30-tonneau-skel.png', caseDiaFrac: 0.5423 },
+    m31: { photoUrl: './images/watches/m31-gold-tourb.png',   caseDiaFrac: 0.5423 },
+    m33: { photoUrl: './images/watches/m33-papillon-rg.png',  caseDiaFrac: 0.5423 },
+    m36: { photoUrl: './images/watches/m36-ap-grand-gold.png',caseDiaFrac: 0.5423 },
+    w01: { photoUrl: './images/watches/w01-tank-rosegold.png',caseDiaFrac: 0.5423 },
+    w02: { photoUrl: './images/watches/w02-santos-rg.png',    caseDiaFrac: 0.3886 },
+    w03: { photoUrl: './images/watches/w03-tank-steel.png',   caseDiaFrac: 0.4175 },
+    w04: { photoUrl: './images/watches/w04-reine-oval.png',   caseDiaFrac: 0.5423 },
+    w07: { photoUrl: './images/watches/w07-jlc-moon.png',     caseDiaFrac: 0.5423 },
+    w08: { photoUrl: './images/watches/w08-panthere-jewel.png',caseDiaFrac: 0.3373 },
+    w11: { photoUrl: './images/watches/w11-vc222-gold.png',   caseDiaFrac: 0.5423 },
+    w12: { photoUrl: './images/watches/w12-cougar-gold.png',  caseDiaFrac: 0.5423 },
+    w13: { photoUrl: './images/watches/w13-santos-ruby.png',  caseDiaFrac: 0.5423 },
+    w15: { photoUrl: './images/watches/w15-millenary-dia.png',caseDiaFrac: 0.5423 }
+  };
+
+  [...MENS_WATCHES, ...WOMENS_WATCHES].forEach(w => {
+    const meta = REAL_WATCH_PHOTOS[w.id];
+    if (meta) {
+      w.photoUrl = meta.photoUrl;
+      w.caseDiaFrac = meta.caseDiaFrac;
+    }
+  });
+
   const ALL_WATCHES = [...MENS_WATCHES, ...WOMENS_WATCHES];
 
   // Skin tone presets for Wrist Mockup Studio (plus custom body color picker!)

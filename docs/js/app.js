@@ -94,13 +94,13 @@
     landingGalleryFilter: 'all', // 'all' | 'men' | 'women'
     mockupTab: 'body', // 'body' | 'watch'
     mockupListScope: 'men', // 'men' | 'women' | 'all'
-    mockupWatchId: 'm19',
+    mockupWatchId: 'm28',
     autoPlay: true,
-    autoIntervalMs: 4200,
+    autoIntervalMs: 4400,
     autoLastSwitch: performance.now(),
     mockup: {
       gender: 'men',
-      skinHex: '#be8963', // Default warm South Asian golden-tan realistic skin
+      skinHex: '#be8963', // Default warm realistic skin
       undertone: 2,
       caseDiameter: 41,
       wristOffset: 0,
@@ -125,11 +125,28 @@
     aiLastResponse: null,
     aiLoading: false,
 
-    dossierWatchId: null
+    dossierWatchId: null,
+    dossierShowLiveCanvas: false
   };
 
   let mockupRaf = null;
   let dossierRaf = null;
+  let mockupStageVisible = true;
+  let stageObserver = null;
+  let canvasObserver = null;
+  let revealObserver = null;
+  const renderedCanvasCache = new Map();
+
+  function renderWatchVisualHtml(w, variant = 'card') {
+    if (w && w.photoUrl) {
+      if (variant === 'mini') {
+        return `<img class="mini-ai-photo" src="${w.photoUrl}" alt="${escapeHtml(w.name)}" decoding="async" />`;
+      }
+      return `<img class="watch-real-photo" src="${w.photoUrl}" alt="${escapeHtml(w.name)}" decoding="async" /><span class="real-photo-pill">Real Photo</span>`;
+    }
+    const isMini = variant === 'mini';
+    return `<canvas class="${isMini ? 'mini-ai-canvas' : 'watch-card-canvas'}" data-render-watch="${w.id}" width="${isMini ? 120 : 240}" height="${isMini ? 144 : 290}"></canvas>`;
+  }
 
   function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
 
@@ -156,6 +173,7 @@
 
   function navigate(route, opts = {}) {
     if (mockupRaf && route !== 'mockup') { cancelAnimationFrame(mockupRaf); mockupRaf = null; }
+    if (stageObserver) { stageObserver.disconnect(); stageObserver = null; }
     state.route = route;
     state.filters.category = 'All';
     state.filters.metal = 'All';
@@ -166,7 +184,7 @@
     if (route === 'mockup') {
       const targetWatch = opts.watchId
         ? CAT.ALL_WATCHES.find(w => w.id === opts.watchId)
-        : (opts.gender === 'women' ? CAT.WOMENS_WATCHES[5] : opts.gender === 'men' ? CAT.MENS_WATCHES[18] : CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[18]);
+        : (opts.gender === 'women' ? CAT.WOMENS_WATCHES[6] : opts.gender === 'men' ? CAT.MENS_WATCHES[27] : CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27]);
 
       const prevWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId);
       if (targetWatch) {
@@ -179,6 +197,7 @@
         state.mockup.dialId = 'keep';
         state.mockup.bezelId = 'keep';
         state.mockup.strapId = 'keep';
+        WRIST.preloadWatchPhotos(targetWatch.gender === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
         WRIST.triggerWatchTransition(opts.watchId ? prevWatch : null, targetWatch.id, state.mockup);
       }
       state.autoPlay = opts.autoPlay !== undefined ? opts.autoPlay : !opts.watchId;
@@ -190,7 +209,11 @@
 
     syncBodyTheme();
     renderApp();
-    if (route === 'mockup') startMockupLoop();
+    if (route === 'mockup') {
+      mockupStageVisible = true;
+      observeMockupStageVisibility();
+      startMockupLoop();
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -212,11 +235,18 @@
 
     if (!fromAuto) state.autoPlay = false;
 
+    if (next.photoUrl) WRIST.getWatchPhoto(next.photoUrl);
     WRIST.triggerWatchTransition(prev, next.id, state.mockup);
-    if (genderChanged) syncBodyTheme();
+    if (genderChanged) {
+      syncBodyTheme();
+      updateMockupCustomizerPanel();
+      updateMockupGenderButtons();
+    }
     updateMockupHudAndHighlights();
 
     if (scrollToStage) {
+      mockupStageVisible = true;
+      startMockupLoop();
       const stageEl = document.getElementById('mockupStageSection');
       if (stageEl) stageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -227,15 +257,40 @@
     if (!list.length) return;
     const idx = list.findIndex(w => w.id === state.mockupWatchId);
     const nextIdx = idx < 0 ? 0 : (idx + dir + list.length) % list.length;
+    // Preload next-after-next real watch photo ahead of time for zero-hitch transitions
+    const peek = list[(nextIdx + 1) % list.length];
+    if (peek && peek.photoUrl) WRIST.getWatchPhoto(peek.photoUrl);
     selectWatchOnMockup(list[nextIdx].id, { fromAuto, scrollToStage: false });
+  }
+
+  function observeMockupStageVisibility() {
+    if (stageObserver) stageObserver.disconnect();
+    const el = document.getElementById('mockupStageSection');
+    if (!el || typeof IntersectionObserver === 'undefined') { mockupStageVisible = true; return; }
+    stageObserver = new IntersectionObserver(entries => {
+      const visible = entries.some(e => e.isIntersecting);
+      mockupStageVisible = visible;
+      if (visible && state.route === 'mockup') {
+        state.autoLastSwitch = performance.now();
+        if (!mockupRaf) startMockupLoop();
+      } else if (!visible && mockupRaf) {
+        cancelAnimationFrame(mockupRaf);
+        mockupRaf = null;
+      }
+    }, { threshold: 0.02 });
+    stageObserver.observe(el);
   }
 
   function startMockupLoop() {
     if (mockupRaf) cancelAnimationFrame(mockupRaf);
+    let lastPriceText = '';
     const loop = () => {
-      if (state.route !== 'mockup') return;
+      if (state.route !== 'mockup' || !mockupStageVisible) {
+        mockupRaf = null;
+        return;
+      }
       const cv = document.getElementById('wristMockupCanvas');
-      const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[0];
+      const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27];
 
       if (state.autoPlay) {
         const elapsed = performance.now() - state.autoLastSwitch;
@@ -245,15 +300,19 @@
         if (elapsed >= state.autoIntervalMs) stepMockupWatch(1, true);
       } else {
         const bar = document.getElementById('autoProgressFill');
-        if (bar) bar.style.width = '0%';
+        if (bar && bar.style.width !== '0%') bar.style.width = '0%';
       }
 
       if (cv && baseWatch) {
         const built = WRIST.renderWristScene(cv, baseWatch, state.mockup);
-        const priceEl = document.getElementById('hudLivePrice');
-        if (priceEl) priceEl.textContent = formatUSD(built._bespokePrice);
-        const custPriceEl = document.getElementById('customizerLivePrice');
-        if (custPriceEl) custPriceEl.textContent = formatUSD(built._bespokePrice);
+        const pTxt = formatUSD(built._bespokePrice);
+        if (pTxt !== lastPriceText) {
+          lastPriceText = pTxt;
+          const priceEl = document.getElementById('hudLivePrice');
+          if (priceEl) priceEl.textContent = pTxt;
+          const custPriceEl = document.getElementById('customizerLivePrice');
+          if (custPriceEl) custPriceEl.textContent = pTxt;
+        }
       }
       mockupRaf = requestAnimationFrame(loop);
     };
@@ -395,7 +454,7 @@
     const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
     const bn = state.lang === 'bn';
 
-    const signatureIds = ['m19', 'w07', 'm22', 'w09', 'm28', 'w11', 'm31', 'w12', 'm33', 'w14', 'm36', 'w15'];
+    const signatureIds = ['m28', 'w01', 'm25', 'w07', 'm31', 'w08', 'm30', 'w12', 'm33', 'w13', 'm36', 'w15'];
     const allSigs = signatureIds.map(id => CAT.ALL_WATCHES.find(w => w.id === id)).filter(Boolean);
     const visibleSigs = state.landingGalleryFilter === 'all'
       ? allSigs
@@ -471,7 +530,7 @@
       <!-- LANDING PAGE 2: MAISON DETAILS, MACRO PHOTO GALLERY & STYLISH SIGNATURE SHOWCASE -->
       <div id="landingDetailsPage" class="landing-details-page">
         <!-- PART 2A: MAISON HERITAGE & HOROLOGY DETAILS -->
-        <section class="landing-section-wrap">
+        <section class="landing-section-wrap scroll-reveal">
           <div class="maison-details-grid">
             <div>
               <div class="hero-kicker">${bn ? 'মেইসন ভ্যালেনকোর • জেনেভা ১৮৮৪' : 'THE HOUSE OF VALENCOUR • GENÈVE 1884'}</div>
@@ -510,7 +569,7 @@
         </section>
 
         <!-- PART 2B: PHOTOREALISTIC EDITORIAL MACRO GALLERY -->
-        <section class="landing-section-wrap">
+        <section class="landing-section-wrap scroll-reveal">
           <div class="signature-header-row">
             <div>
               <div class="hero-kicker">${bn ? 'স্টুডিও ফটোগ্রাফি গ্যালারি' : 'ATELIER MACRO PHOTOGRAPHY'}</div>
@@ -521,7 +580,7 @@
 
           <div class="editorial-mosaic">
             <article class="mosaic-card span-6" data-action="try-watch" data-id="m28">
-              <img src="./images/men-editorial.jpg" alt="Openworked Titanium Skeleton Chronograph on Obsidian Slate" />
+              <img src="./images/men-editorial.jpg" alt="Openworked Titanium Skeleton Chronograph on Obsidian Slate" decoding="async" />
               <div class="mosaic-caption">
                 <span class="mc-tag">POUR LUI • TITANIUM & ANTIQUE GOLD</span>
                 <h3>Squelette Openworked Architecture</h3>
@@ -530,7 +589,7 @@
             </article>
 
             <article class="mosaic-card span-6" data-action="try-watch" data-id="w07">
-              <img src="./images/women-editorial.jpg" alt="18k Rose Gold Mother-of-Pearl Diamond Watch on Champagne Silk" />
+              <img src="./images/women-editorial.jpg" alt="18k Rose Gold Mother-of-Pearl Diamond Watch on Champagne Silk" decoding="async" />
               <div class="mosaic-caption">
                 <span class="mc-tag">POUR ELLE • 18K ROSE GOLD & VVS1 DIAMONDS</span>
                 <h3>Haute Joaillerie Mother-of-Pearl</h3>
@@ -539,7 +598,7 @@
             </article>
 
             <article class="mosaic-card span-3" data-action="try-watch" data-id="m36">
-              <img src="./images/gallery-skeleton-macro.jpg" alt="Skeleton Mechanical Movement Macro" />
+              <img src="./images/gallery-skeleton-macro.jpg" alt="Skeleton Mechanical Movement Macro" decoding="async" />
               <div class="mosaic-caption">
                 <span class="mc-tag">CALIBER MACRO</span>
                 <h3>Exposed Gear Train</h3>
@@ -548,7 +607,7 @@
             </article>
 
             <article class="mosaic-card span-3" data-action="try-watch" data-id="w15">
-              <img src="./images/gallery-diamond-macro.jpg" alt="Diamond Set Bezel Macro" />
+              <img src="./images/gallery-diamond-macro.jpg" alt="Diamond Set Bezel Macro" decoding="async" />
               <div class="mosaic-caption">
                 <span class="mc-tag">GEM-SETTING</span>
                 <h3>VVS1 Diamond Halo</h3>
@@ -557,7 +616,7 @@
             </article>
 
             <article class="mosaic-card span-3" data-action="try-watch" data-id="m30">
-              <img src="./images/gallery-titanium-macro.jpg" alt="Brushed Titanium Case and Alligator Strap" />
+              <img src="./images/gallery-titanium-macro.jpg" alt="Brushed Titanium Case and Alligator Strap" decoding="async" />
               <div class="mosaic-caption">
                 <span class="mc-tag">CASEWORK</span>
                 <h3>Satin Titanium & Leather</h3>
@@ -566,7 +625,7 @@
             </article>
 
             <article class="mosaic-card span-3" data-action="try-watch" data-id="w08">
-              <img src="./images/gallery-rosegold-macro.jpg" alt="18k Rose Gold Jewelry Bracelet" />
+              <img src="./images/gallery-rosegold-macro.jpg" alt="18k Rose Gold Jewelry Bracelet" decoding="async" />
               <div class="mosaic-caption">
                 <span class="mc-tag">BRACELET CRAFT</span>
                 <h3>Fluid Rose Gold Links</h3>
@@ -576,8 +635,8 @@
           </div>
         </section>
 
-        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY (12 CURATED MASTERPIECES) -->
-        <section class="landing-section-wrap">
+        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY (12 REAL-PHOTO MASTERPIECES) -->
+        <section class="landing-section-wrap scroll-reveal">
           <div class="signature-header-row">
             <div>
               <div class="hero-kicker">${bn ? 'সিগনেচার কালেকশন শোকেস' : 'CURATED SIGNATURE MASTERPIECES'}</div>
@@ -590,7 +649,7 @@
             </div>
           </div>
 
-          <div class="signature-grid">
+          <div class="signature-grid" id="landingSignatureGrid">
             ${visibleSigs.map(w => `
               <article class="pedestal-card ${w.gender === 'women' ? 'is-women-pedestal' : ''}">
                 <div class="watch-card-top">
@@ -598,7 +657,7 @@
                   <span class="demand-tag" style="color:var(--success);border-color:rgba(69,168,122,0.3);">${w.yoyTrend}</span>
                 </div>
                 <div class="pedestal-stage" data-action="try-watch" data-id="${w.id}">
-                  <canvas class="watch-card-canvas" data-render-watch="${w.id}" width="240" height="290"></canvas>
+                  ${renderWatchVisualHtml(w, 'card')}
                 </div>
                 <div class="watch-body">
                   <div class="watch-maison">${w.maison} • ${w.gender === 'women' ? 'Pour Elle' : 'Pour Lui'}</div>
@@ -624,7 +683,7 @@
         </section>
 
         <!-- PART 2D: REAL-HAND MOCKUP & LIVE AI WATCH CONCIERGE SPOTLIGHT -->
-        <section class="landing-section-wrap" style="padding-bottom:76px;">
+        <section class="landing-section-wrap scroll-reveal" style="padding-bottom:76px;">
           <div class="experience-duo-grid">
             <div class="experience-box">
               <div>
@@ -721,7 +780,9 @@
       </section>
 
       <main class="catalog-section">
-        ${renderFilterBar(categories, filtered.length, fullList.length, maxCap, isWomen ? 'Women’s' : 'Men’s')}
+        <div id="catalogToolbarSlot">
+          ${renderFilterBar(categories, filtered.length, fullList.length, maxCap, isWomen ? 'Women’s' : 'Men’s')}
+        </div>
         <div class="watch-grid" id="watchGrid">
           ${filtered.map(w => renderWatchCard(w, false)).join('')}
         </div>
@@ -742,8 +803,199 @@
     return getFilteredWatches(base);
   }
 
+  function renderMockupCustomizerInner(baseWatch, customWatch) {
+    const m = state.mockup;
+    const isMen = m.gender === 'men';
+    const bn = state.lang === 'bn';
+    return `
+      <div class="studio-tabs" style="grid-template-columns:1fr 1fr;">
+        <button class="studio-tab ${state.mockupTab === 'body' ? 'active' : ''}" data-action="mockup-tab" data-val="body">
+          ${bn ? '১. বডি কালার ও ফিট' : '1. Body Tone & Fit'}
+        </button>
+        <button class="studio-tab ${state.mockupTab === 'watch' ? 'active' : ''}" data-action="mockup-tab" data-val="watch">
+          ${bn ? '২. ঘড়ি কাস্টমাইজ' : '2. Customize Watch'}
+        </button>
+      </div>
+
+      <div class="studio-scroll">
+        ${state.mockupTab === 'body' ? `
+          <div class="control-group">
+            <label class="ctrl-label">
+              <span>${bn ? 'বডি / স্কিন কালার (রিয়েল ফটো)' : 'Body / Skin Tone (Real Photo)'}</span>
+              <span id="skinHexReadout" class="mono">${m.skinHex.toUpperCase()}</span>
+            </label>
+            <div class="swatch-grid">
+              ${CAT.SKIN_TONES.map(st => `
+                <button class="skin-swatch ${m.skinHex.toLowerCase() === st.hex.toLowerCase() ? 'active' : ''}" data-action="mockup-skin" data-val="${st.hex}">
+                  <span class="dot" style="background:${st.hex};"></span>
+                  <span>${bn ? st.nameBn : st.shortName}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="custom-color-row">
+              <input id="customSkinPicker" type="color" value="${m.skinHex}" aria-label="Custom Body Color Picker" />
+              <div style="flex:1;">
+                <strong style="display:block;font-size:0.74rem;">${bn ? 'যেকোনো বডি কালার বেছে নিন' : 'Custom Body Color Tuner'}</strong>
+                <span style="font-size:0.68rem;color:var(--ink-muted);">${bn ? 'রিয়েল হাতের টেক্সচার ঠিক রেখে রঙ বদলাবে' : 'Grades real human skin photography live'}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group range-row">
+            <label class="ctrl-label"><span>${bn ? 'স্কিন ওয়ার্মথ / আন্ডারটোন' : 'Skin Warmth / Undertone'}</span><span id="undertoneReadout" class="mono">${m.undertone > 0 ? '+' : ''}${m.undertone}</span></label>
+            <input id="undertoneSlider" type="range" min="-20" max="20" value="${m.undertone}" />
+          </div>
+
+          <div class="control-group range-row">
+            <label class="ctrl-label"><span>${bn ? 'ঘড়ির কেস সাইজ (mm)' : 'Watch Diameter Scale'}</span><span id="caseSizeReadout" class="mono">${m.caseDiameter} mm</span></label>
+            <input id="caseSizeSlider" type="range" min="28" max="46" step="1" value="${m.caseDiameter}" />
+          </div>
+
+          <div class="control-group range-row">
+            <label class="ctrl-label"><span>${bn ? 'হাতের পজিশন (বাম ↔ ডান)' : 'Wrist Placement (Left ↔ Right)'}</span><span id="offsetReadout" class="mono">${m.wristOffset}</span></label>
+            <input id="wristOffsetSlider" type="range" min="-22" max="22" step="1" value="${m.wristOffset}" />
+          </div>
+
+          <div class="control-group range-row">
+            <label class="ctrl-label"><span>${bn ? 'অ্যাঙ্গেল ও স্যাফায়ার লাইট' : 'Watch Angle & Glint'}</span><span id="tiltReadout" class="mono">${m.tiltDeg}°</span></label>
+            <input id="tiltSlider" type="range" min="-25" max="25" step="1" value="${m.tiltDeg}" />
+          </div>
+
+          <div class="control-group">
+            <label class="ctrl-label"><span>${bn ? 'স্টুডিও লাইটিং মুড' : 'Studio Lighting Mood'}</span></label>
+            <div class="chip-grid">
+              ${[['boutique','Geneva Studio'],['golden','Golden Hour'],['daylight','Daylight'],['gala','Midnight Gala']].map(([k,lbl]) => `
+                <button class="choice-chip ${m.lighting === k ? 'active' : ''}" data-action="mockup-light" data-val="${k}">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${!isMen ? `
+            <div class="control-group">
+              <label class="ctrl-label"><span>Companion Jewelry</span></label>
+              <div class="chip-grid">
+                <button class="choice-chip ${!m.companionJewelry ? 'active' : ''}" data-action="mockup-jewelry" data-val="false">Solo Watch</button>
+                <button class="choice-chip ${m.companionJewelry ? 'active' : ''}" data-action="mockup-jewelry" data-val="true">+ Rose Gold Chain</button>
+              </div>
+            </div>
+          ` : ''}
+        ` : `
+          <div class="control-group">
+            <label class="ctrl-label"><span>Case Metal Finish</span></label>
+            <div class="chip-grid">
+              <button class="choice-chip ${m.metalKey === 'keep' ? 'active' : ''}" data-action="mockup-metal" data-val="keep">Original</button>
+              ${Object.entries(CAT.METAL_PALETTES).map(([k, mp]) => `
+                <button class="choice-chip ${m.metalKey === k ? 'active' : ''}" data-action="mockup-metal" data-val="${k}">${mp.name}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="ctrl-label"><span>Dial Craft & Color</span></label>
+            <div class="chip-grid">
+              ${CAT.CUSTOM_DIALS.map(d => `
+                <button class="choice-chip ${m.dialId === d.id ? 'active' : ''}" data-action="mockup-dial" data-val="${d.id}">${d.name}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="ctrl-label"><span>Bezel Architecture</span></label>
+            <div class="chip-grid">
+              ${CAT.CUSTOM_BEZELS.map(b => `
+                <button class="choice-chip ${m.bezelId === b.id ? 'active' : ''}" data-action="mockup-bezel" data-val="${b.id}">${b.name}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="ctrl-label"><span>Bracelet / Strap</span></label>
+            <div class="chip-grid">
+              ${CAT.CUSTOM_STRAPS.map(s => `
+                <button class="choice-chip ${m.strapId === s.id ? 'active' : ''}" data-action="mockup-strap" data-val="${s.id}">${s.name}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="ctrl-label"><span>Movement Hands</span></label>
+            <div class="chip-grid">
+              <button class="choice-chip ${m.liveTime ? 'active' : ''}" data-action="mockup-toggle-time">▶ Live Sweeping</button>
+              <button class="choice-chip ${!m.liveTime ? 'active' : ''}" data-action="mockup-toggle-time">⏸ 10:10 Showroom Pose</button>
+            </div>
+          </div>
+        `}
+      </div>
+
+      <div class="studio-footer">
+        <div>
+          <div style="font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);">Configured USD</div>
+          <div id="customizerLivePrice" class="mono" style="font-size:1.18rem;font-weight:700;">${formatUSD(customWatch._bespokePrice)}</div>
+        </div>
+        <button class="btn-primary" data-action="mockup-add-bag">+ Add Build</button>
+      </div>
+    `;
+  }
+
+  function updateMockupCustomizerPanel() {
+    const panel = document.getElementById('mockupCustomizerCard');
+    if (!panel) return;
+    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27];
+    const customWatch = WRIST.buildCustomizedWatch(baseWatch, state.mockup);
+    const prevScroll = panel.querySelector('.studio-scroll')?.scrollTop || 0;
+    panel.innerHTML = renderMockupCustomizerInner(baseWatch, customWatch);
+    const nextScroll = panel.querySelector('.studio-scroll');
+    if (nextScroll) nextScroll.scrollTop = prevScroll;
+    bindMockupLiveSliders();
+  }
+
+  function updateMockupGenderButtons() {
+    const isMen = state.mockup.gender === 'men';
+    document.getElementById('mockupMenWristBtn')?.classList.toggle('active', isMen);
+    document.getElementById('mockupWomenWristBtn')?.classList.toggle('active', !isMen);
+  }
+
+  function updateCatalogGridOnly() {
+    const isMock = state.route === 'mockup';
+    const scopeFull = isMock
+      ? (state.mockupListScope === 'women' ? CAT.WOMENS_WATCHES : state.mockupListScope === 'all' ? CAT.ALL_WATCHES : CAT.MENS_WATCHES)
+      : (state.route === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
+    const filteredList = getFilteredWatches(scopeFull);
+    const categories = ['All', ...Array.from(new Set(scopeFull.map(w => w.category)))];
+    const maxCap = (!isMock && state.route === 'women') ? 300000 : 500000;
+    const labelName = isMock
+      ? (state.mockupListScope === 'all' ? 'All' : (state.mockupListScope === 'women' ? 'Women’s' : 'Men’s'))
+      : (state.route === 'women' ? 'Women’s' : 'Men’s');
+
+    const toolbarSlot = document.getElementById('catalogToolbarSlot');
+    if (toolbarSlot) {
+      toolbarSlot.innerHTML = renderFilterBar(categories, filteredList.length, scopeFull.length, maxCap, labelName);
+      bindSharedInputs();
+    }
+    const grid = document.getElementById('mockupWatchGrid') || document.getElementById('watchGrid');
+    if (grid) {
+      grid.innerHTML = filteredList.map(w => renderWatchCard(w, isMock)).join('');
+      paintAllVisibleWatchCanvases();
+    }
+    // Sync mockup scope tabs if present
+    document.querySelectorAll('[data-action="mockup-scope"]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.val === state.mockupListScope);
+    });
+  }
+
+  function updateHeaderCountersOnly() {
+    const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
+    const wishCount = state.wishlist.length;
+    const bagBadge = document.querySelector('#headerBagBtn .badge-count');
+    if (bagBadge) bagBadge.textContent = String(bagCount);
+    const wishBadge = document.querySelector('#headerVaultBtn .badge-count');
+    if (wishBadge) wishBadge.textContent = String(wishCount);
+    const landingBag = document.getElementById('landingBagBtn');
+    if (landingBag) landingBag.textContent = `${t('bag')} (${bagCount})`;
+  }
+
   function renderMockupPage() {
-    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[18];
+    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27];
     const customWatch = WRIST.buildCustomizedWatch(baseWatch, state.mockup);
     const m = state.mockup;
     const isMen = m.gender === 'men';
@@ -807,133 +1059,8 @@
           </div>
 
           <!-- RIGHT PANEL: BODY COLOR + WATCH DNA CUSTOMIZER -->
-          <aside class="mockup-customizer-card">
-            <div class="studio-tabs" style="grid-template-columns:1fr 1fr;">
-              <button class="studio-tab ${state.mockupTab === 'body' ? 'active' : ''}" data-action="mockup-tab" data-val="body">
-                ${bn ? '১. বডি কালার ও ফিট' : '1. Body Tone & Fit'}
-              </button>
-              <button class="studio-tab ${state.mockupTab === 'watch' ? 'active' : ''}" data-action="mockup-tab" data-val="watch">
-                ${bn ? '২. ঘড়ি কাস্টমাইজ' : '2. Customize Watch'}
-              </button>
-            </div>
-
-            <div class="studio-scroll">
-              ${state.mockupTab === 'body' ? `
-                <div class="control-group">
-                  <label class="ctrl-label">
-                    <span>${bn ? 'বডি / স্কিন কালার (রিয়েল ফটো)' : 'Body / Skin Tone (Real Photo)'}</span>
-                    <span class="mono">${m.skinHex.toUpperCase()}</span>
-                  </label>
-                  <div class="swatch-grid">
-                    ${CAT.SKIN_TONES.map(st => `
-                      <button class="skin-swatch ${m.skinHex.toLowerCase() === st.hex.toLowerCase() ? 'active' : ''}" data-action="mockup-skin" data-val="${st.hex}">
-                        <span class="dot" style="background:${st.hex};"></span>
-                        <span>${bn ? st.nameBn : st.shortName}</span>
-                      </button>
-                    `).join('')}
-                  </div>
-                  <div class="custom-color-row">
-                    <input id="customSkinPicker" type="color" value="${m.skinHex}" aria-label="Custom Body Color Picker" />
-                    <div style="flex:1;">
-                      <strong style="display:block;font-size:0.74rem;">${bn ? 'যেকোনো বডি কালার বেছে নিন' : 'Custom Body Color Tuner'}</strong>
-                      <span style="font-size:0.68rem;color:var(--ink-muted);">${bn ? 'রিয়েল হাতের টেক্সচার ঠিক রেখে রঙ বদলাবে' : 'Grades real human skin photography live'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div class="control-group range-row">
-                  <label class="ctrl-label"><span>${bn ? 'স্কিন ওয়ার্মথ / আন্ডারটোন' : 'Skin Warmth / Undertone'}</span><span id="undertoneReadout" class="mono">${m.undertone > 0 ? '+' : ''}${m.undertone}</span></label>
-                  <input id="undertoneSlider" type="range" min="-20" max="20" value="${m.undertone}" />
-                </div>
-
-                <div class="control-group range-row">
-                  <label class="ctrl-label"><span>${bn ? 'ঘড়ির কেস সাইজ (mm)' : 'Watch Diameter Scale'}</span><span id="caseSizeReadout" class="mono">${m.caseDiameter} mm</span></label>
-                  <input id="caseSizeSlider" type="range" min="28" max="46" step="1" value="${m.caseDiameter}" />
-                </div>
-
-                <div class="control-group range-row">
-                  <label class="ctrl-label"><span>${bn ? 'হাতের পজিশন (বাম ↔ ডান)' : 'Wrist Placement (Left ↔ Right)'}</span><span id="offsetReadout" class="mono">${m.wristOffset}</span></label>
-                  <input id="wristOffsetSlider" type="range" min="-22" max="22" step="1" value="${m.wristOffset}" />
-                </div>
-
-                <div class="control-group range-row">
-                  <label class="ctrl-label"><span>${bn ? 'অ্যাঙ্গেল ও স্যাফায়ার লাইট' : 'Watch Angle & Glint'}</span><span id="tiltReadout" class="mono">${m.tiltDeg}°</span></label>
-                  <input id="tiltSlider" type="range" min="-25" max="25" step="1" value="${m.tiltDeg}" />
-                </div>
-
-                <div class="control-group">
-                  <label class="ctrl-label"><span>${bn ? 'স্টুডিও লাইটিং মুড' : 'Studio Lighting Mood'}</span></label>
-                  <div class="chip-grid">
-                    ${[['boutique','Geneva Studio'],['golden','Golden Hour'],['daylight','Daylight'],['gala','Midnight Gala']].map(([k,lbl]) => `
-                      <button class="choice-chip ${m.lighting === k ? 'active' : ''}" data-action="mockup-light" data-val="${k}">${lbl}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                ${!isMen ? `
-                  <div class="control-group">
-                    <label class="ctrl-label"><span>Companion Jewelry</span></label>
-                    <div class="chip-grid">
-                      <button class="choice-chip ${!m.companionJewelry ? 'active' : ''}" data-action="mockup-jewelry" data-val="false">Solo Watch</button>
-                      <button class="choice-chip ${m.companionJewelry ? 'active' : ''}" data-action="mockup-jewelry" data-val="true">+ Diamond Tennis Bracelet</button>
-                    </div>
-                  </div>
-                ` : ''}
-              ` : `
-                <div class="control-group">
-                  <label class="ctrl-label"><span>Case Metal Finish</span></label>
-                  <div class="chip-grid">
-                    <button class="choice-chip ${m.metalKey === 'keep' ? 'active' : ''}" data-action="mockup-metal" data-val="keep">Original</button>
-                    ${Object.entries(CAT.METAL_PALETTES).map(([k, mp]) => `
-                      <button class="choice-chip ${m.metalKey === k ? 'active' : ''}" data-action="mockup-metal" data-val="${k}">${mp.name}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="control-group">
-                  <label class="ctrl-label"><span>Dial Craft & Color</span></label>
-                  <div class="chip-grid">
-                    ${CAT.CUSTOM_DIALS.map(d => `
-                      <button class="choice-chip ${m.dialId === d.id ? 'active' : ''}" data-action="mockup-dial" data-val="${d.id}">${d.name}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="control-group">
-                  <label class="ctrl-label"><span>Bezel Architecture</span></label>
-                  <div class="chip-grid">
-                    ${CAT.CUSTOM_BEZELS.map(b => `
-                      <button class="choice-chip ${m.bezelId === b.id ? 'active' : ''}" data-action="mockup-bezel" data-val="${b.id}">${b.name}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="control-group">
-                  <label class="ctrl-label"><span>Bracelet / Strap</span></label>
-                  <div class="chip-grid">
-                    ${CAT.CUSTOM_STRAPS.map(s => `
-                      <button class="choice-chip ${m.strapId === s.id ? 'active' : ''}" data-action="mockup-strap" data-val="${s.id}">${s.name}</button>
-                    `).join('')}
-                  </div>
-                </div>
-
-                <div class="control-group">
-                  <label class="ctrl-label"><span>Movement Hands</span></label>
-                  <div class="chip-grid">
-                    <button class="choice-chip ${m.liveTime ? 'active' : ''}" data-action="mockup-toggle-time">▶ Live Sweeping</button>
-                    <button class="choice-chip ${!m.liveTime ? 'active' : ''}" data-action="mockup-toggle-time">⏸ 10:10 Showroom Pose</button>
-                  </div>
-                </div>
-              `}
-            </div>
-
-            <div class="studio-footer">
-              <div>
-                <div style="font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);">Configured USD</div>
-                <div id="customizerLivePrice" class="mono" style="font-size:1.18rem;font-weight:700;">${formatUSD(customWatch._bespokePrice)}</div>
-              </div>
-              <button class="btn-primary" data-action="mockup-add-bag">+ Add Build</button>
-            </div>
+          <aside class="mockup-customizer-card" id="mockupCustomizerCard">
+            ${renderMockupCustomizerInner(baseWatch, customWatch)}
           </aside>
         </div>
       </section>
@@ -952,7 +1079,9 @@
           </div>
         </div>
 
-        ${renderFilterBar(categories, filteredList.length, scopeFull.length, 500000, state.mockupListScope === 'all' ? 'All' : (state.mockupListScope === 'women' ? 'Women’s' : 'Men’s'))}
+        <div id="catalogToolbarSlot">
+          ${renderFilterBar(categories, filteredList.length, scopeFull.length, 500000, state.mockupListScope === 'all' ? 'All' : (state.mockupListScope === 'women' ? 'Women’s' : 'Men’s'))}
+        </div>
 
         <div class="watch-grid" id="mockupWatchGrid">
           ${filteredList.map(w => renderWatchCard(w, true)).join('')}
@@ -1024,7 +1153,7 @@
         </div>
 
         <div class="watch-stage" data-action="${primaryClickAction}" data-id="${w.id}">
-          <canvas class="watch-card-canvas" data-render-watch="${w.id}" width="240" height="290"></canvas>
+          ${renderWatchVisualHtml(w, 'card')}
         </div>
 
         <div class="watch-body">
@@ -1077,14 +1206,79 @@
     `;
   }
 
+  function paintSingleWatchCanvas(cv, byId) {
+    if (!cv || cv.dataset.painted === '1') return;
+    const w = byId.get(cv.dataset.renderWatch);
+    if (!w) return;
+    const small = cv.classList.contains('mini-ai-canvas');
+    const tw = small ? 120 : 240;
+    const th = small ? 144 : 290;
+    const cacheKey = `${w.id}::${tw}x${th}`;
+
+    let cached = renderedCanvasCache.get(cacheKey);
+    if (!cached) {
+      cached = document.createElement('canvas');
+      REN.renderWatchCardCanvas(cached, w, { width: tw, height: th });
+      renderedCanvasCache.set(cacheKey, cached);
+    }
+
+    if (cv.width !== cached.width || cv.height !== cached.height) {
+      cv.width = cached.width;
+      cv.height = cached.height;
+    }
+    const ctx = cv.getContext('2d');
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(cached, 0, 0);
+    cv.dataset.painted = '1';
+  }
+
   function paintAllVisibleWatchCanvases() {
     const byId = new Map(CAT.ALL_WATCHES.map(w => [w.id, w]));
-    document.querySelectorAll('canvas[data-render-watch]').forEach(cv => {
-      const w = byId.get(cv.dataset.renderWatch);
-      if (!w) return;
-      const small = cv.classList.contains('mini-ai-canvas');
-      REN.renderWatchCardCanvas(cv, w, { width: small ? 120 : 240, height: small ? 144 : 290 });
+    if (canvasObserver) { canvasObserver.disconnect(); canvasObserver = null; }
+    const canvases = Array.from(document.querySelectorAll('canvas[data-render-watch]'));
+    if (!canvases.length) return;
+
+    if (typeof IntersectionObserver === 'undefined') {
+      canvases.forEach(cv => paintSingleWatchCanvas(cv, byId));
+      return;
+    }
+
+    canvasObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          paintSingleWatchCanvas(entry.target, byId);
+          canvasObserver.unobserve(entry.target);
+        }
+      });
+    }, { rootMargin: '460px 0px' });
+
+    canvases.forEach(cv => {
+      // Paint mini drawer canvases immediately; lazy-observe catalog cards for zero-lag scroll!
+      if (cv.classList.contains('mini-ai-canvas')) {
+        paintSingleWatchCanvas(cv, byId);
+      } else {
+        canvasObserver.observe(cv);
+      }
     });
+  }
+
+  function setupScrollReveals() {
+    if (revealObserver) { revealObserver.disconnect(); revealObserver = null; }
+    const els = document.querySelectorAll('.scroll-reveal');
+    if (!els.length) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      els.forEach(el => el.classList.add('is-visible'));
+      return;
+    }
+    revealObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          revealObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -30px 0px' });
+    els.forEach(el => revealObserver.observe(el));
   }
 
   // =========================================================================
@@ -1211,7 +1405,7 @@
                   const w = rec.watch;
                   return `
                     <div class="ai-watch-card">
-                      <canvas class="mini-ai-canvas" data-render-watch="${w.id}" width="120" height="144"></canvas>
+                      ${renderWatchVisualHtml(w, 'mini')}
                       <div class="ai-card-meta">
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
                           <span style="font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--accent);font-weight:700;">${rec.matchScore}% Match • ${w.demandLabel}</span>
@@ -1294,10 +1488,13 @@
   // =========================================================================
   // WATCH DOSSIER, COMPARATOR, BAG & SALON MODALS
   // =========================================================================
-  function openDossier(watchId) {
+  function openDossier(watchId, showLiveCanvas = false) {
     const w = CAT.ALL_WATCHES.find(x => x.id === watchId);
     if (!w) return;
     state.dossierWatchId = w.id;
+    state.dossierShowLiveCanvas = showLiveCanvas || !w.photoUrl;
+    const usePhoto = Boolean(w.photoUrl && !state.dossierShowLiveCanvas);
+
     document.getElementById('dossierModalContent').innerHTML = `
       <div class="modal-header">
         <div class="modal-title-group">
@@ -1308,8 +1505,19 @@
       </div>
       <div class="dossier-body">
         <div class="dossier-visual">
-          <canvas id="dossierLiveCanvas" width="320" height="380" style="width:300px;height:356px;"></canvas>
-          <div style="margin-top:12px;font-size:0.74rem;color:var(--ink-muted);letter-spacing:0.12em;text-transform:uppercase;">Live Mechanical Movement</div>
+          ${usePhoto
+            ? `<img class="dossier-real-photo" src="${w.photoUrl}" alt="${escapeHtml(w.name)}" />`
+            : `<canvas id="dossierLiveCanvas" width="320" height="380" style="width:300px;height:356px;"></canvas>`}
+          <div style="margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+            <span style="font-size:0.72rem;color:var(--ink-muted);letter-spacing:0.12em;text-transform:uppercase;">
+              ${usePhoto ? 'Genuine Studio Photograph' : 'Live Mechanical Movement'}
+            </span>
+            ${w.photoUrl ? `
+              <button class="btn-secondary" style="padding:5px 10px;font-size:0.65rem;" data-action="toggle-dossier-view" data-id="${w.id}">
+                ${usePhoto ? '▶ Live Hands View' : '📷 Real Studio Photo'}
+              </button>
+            ` : ''}
+          </div>
         </div>
         <div class="dossier-info">
           <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;">
@@ -1335,14 +1543,16 @@
       </div>
     `;
     document.getElementById('dossierModalBackdrop').classList.add('open');
-    if (dossierRaf) cancelAnimationFrame(dossierRaf);
-    const animateDossier = () => {
-      if (!state.dossierWatchId) return;
-      const cv = document.getElementById('dossierLiveCanvas');
-      if (cv) REN.renderWatchCardCanvas(cv, w, { width: 320, height: 380, timeSec: performance.now() / 1000 });
+    if (dossierRaf) { cancelAnimationFrame(dossierRaf); dossierRaf = null; }
+    if (!usePhoto) {
+      const animateDossier = () => {
+        if (!state.dossierWatchId || !state.dossierShowLiveCanvas) return;
+        const cv = document.getElementById('dossierLiveCanvas');
+        if (cv) REN.renderWatchCardCanvas(cv, w, { width: 320, height: 380, timeSec: performance.now() / 1000 });
+        dossierRaf = requestAnimationFrame(animateDossier);
+      };
       dossierRaf = requestAnimationFrame(animateDossier);
-    };
-    dossierRaf = requestAnimationFrame(animateDossier);
+    }
   }
 
   function closeDossier() {
@@ -1401,8 +1611,7 @@
     if (existing) existing.qty += 1;
     else state.bag.push({ key, watchId: watch.id, name: watch.name, maison: watch.maison, customLabel, price: unitPrice, qty: 1 });
     saveStorage('vl_bag', state.bag);
-    renderApp();
-    if (state.route === 'mockup') startMockupLoop();
+    updateHeaderCountersOnly();
     showToast(`Added ${watch.name} (${formatUSD(unitPrice)}) to Bag`);
   }
 
@@ -1415,6 +1624,8 @@
   function renderBagDrawer() {
     const subtotal = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
     const wishItems = state.wishlist.map(id => CAT.ALL_WATCHES.find(w => w.id === id)).filter(Boolean);
+    const byId = new Map(CAT.ALL_WATCHES.map(w => [w.id, w]));
+
     document.getElementById('bagDrawerContent').innerHTML = `
       <div class="modal-header">
         <div class="modal-title-group">
@@ -1430,23 +1641,26 @@
       <div class="studio-scroll">
         ${state.bagTab === 'bag' ? (
           state.bag.length === 0 ? `<p style="color:var(--ink-muted);text-align:center;padding:40px 10px;">Your bag is currently empty.</p>`
-          : state.bag.map(item => `
-            <div class="bag-item">
-              <canvas class="mini-ai-canvas" data-render-watch="${item.watchId}" width="120" height="144" style="width:60px;height:72px;"></canvas>
-              <div>
-                <div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);">${item.maison}</div>
-                <strong class="serif" style="font-size:1.1rem;">${item.name}</strong>
-                ${item.customLabel ? `<div style="font-size:0.72rem;color:var(--ink-muted);">Bespoke: ${escapeHtml(item.customLabel)}</div>` : ''}
-                <div class="mono" style="font-size:0.86rem;margin-top:4px;">${formatUSD(item.price)} × ${item.qty}</div>
+          : state.bag.map(item => {
+            const wObj = byId.get(item.watchId);
+            return `
+              <div class="bag-item">
+                ${wObj ? renderWatchVisualHtml(wObj, 'mini') : `<canvas class="mini-ai-canvas" data-render-watch="${item.watchId}" width="120" height="144" style="width:60px;height:72px;"></canvas>`}
+                <div>
+                  <div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);">${item.maison}</div>
+                  <strong class="serif" style="font-size:1.1rem;">${item.name}</strong>
+                  ${item.customLabel ? `<div style="font-size:0.72rem;color:var(--ink-muted);">Bespoke: ${escapeHtml(item.customLabel)}</div>` : ''}
+                  <div class="mono" style="font-size:0.86rem;margin-top:4px;">${formatUSD(item.price)} × ${item.qty}</div>
+                </div>
+                <button class="close-btn" style="width:28px;height:28px;font-size:0.9rem;" data-action="remove-bag" data-key="${escapeHtml(item.key)}">×</button>
               </div>
-              <button class="close-btn" style="width:28px;height:28px;font-size:0.9rem;" data-action="remove-bag" data-key="${escapeHtml(item.key)}">×</button>
-            </div>
-          `).join('')
+            `;
+          }).join('')
         ) : (
           wishItems.length === 0 ? `<p style="color:var(--ink-muted);text-align:center;padding:40px 10px;">Tap ♥ on any timepiece to save it here.</p>`
           : wishItems.map(w => `
             <div class="bag-item">
-              <canvas class="mini-ai-canvas" data-render-watch="${w.id}" width="120" height="144" style="width:60px;height:72px;"></canvas>
+              ${renderWatchVisualHtml(w, 'mini')}
               <div>
                 <div style="font-size:0.68rem;color:var(--accent);">${w.maison}</div>
                 <strong class="serif" style="font-size:1.1rem;">${w.name}</strong>
@@ -1502,6 +1716,36 @@
   }
 
   // =========================================================================
+  // FLOATING QUICK-SCROLL BUTTON (PASSIVE, rAF-THROTTLED, ZERO SCROLL JANK)
+  // =========================================================================
+  let floatingScrollBtn = null;
+  function ensureFloatingScrollBtn() {
+    if (!floatingScrollBtn) {
+      floatingScrollBtn = document.createElement('button');
+      floatingScrollBtn.id = 'floatingScrollTopBtn';
+      floatingScrollBtn.className = 'floating-scroll-top';
+      floatingScrollBtn.dataset.action = 'scroll-top-smart';
+      document.body.appendChild(floatingScrollBtn);
+
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          if (!floatingScrollBtn) return;
+          const show = window.scrollY > 440;
+          floatingScrollBtn.classList.toggle('visible', show);
+        });
+      }, { passive: true });
+    }
+    floatingScrollBtn.textContent = state.route === 'mockup'
+      ? (state.lang === 'bn' ? '↑ রিয়েল হাতে ফিরুন' : '↑ Back to Real Wrist')
+      : (state.lang === 'bn' ? '↑ উপরে যান' : '↑ Back to Top');
+    floatingScrollBtn.classList.toggle('visible', window.scrollY > 440);
+  }
+
+  // =========================================================================
   // MAIN RENDER & INPUT BINDINGS
   // =========================================================================
   function renderApp() {
@@ -1512,6 +1756,8 @@
     else root.innerHTML = renderBoutique();
 
     paintAllVisibleWatchCanvases();
+    setupScrollReveals();
+    ensureFloatingScrollBtn();
 
     if (state.route === 'landing') {
       document.getElementById('landingAiForm')?.addEventListener('submit', e => {
@@ -1541,9 +1787,9 @@
         }
       });
     }
-    document.getElementById('metalFilterSelect')?.addEventListener('change', e => { state.filters.metal = e.target.value; renderApp(); if (state.route === 'mockup') startMockupLoop(); });
-    document.getElementById('sortSelect')?.addEventListener('change', e => { state.filters.sort = e.target.value; renderApp(); if (state.route === 'mockup') startMockupLoop(); });
-    document.getElementById('maxPriceSlider')?.addEventListener('change', e => { state.filters.maxPrice = Number(e.target.value); renderApp(); if (state.route === 'mockup') startMockupLoop(); });
+    document.getElementById('metalFilterSelect')?.addEventListener('change', e => { state.filters.metal = e.target.value; updateCatalogGridOnly(); });
+    document.getElementById('sortSelect')?.addEventListener('change', e => { state.filters.sort = e.target.value; updateCatalogGridOnly(); });
+    document.getElementById('maxPriceSlider')?.addEventListener('change', e => { state.filters.maxPrice = Number(e.target.value); updateCatalogGridOnly(); });
     document.getElementById('heroAiSearchForm')?.addEventListener('submit', e => {
       e.preventDefault();
       openAiDrawer(document.getElementById('heroAiInput')?.value || '');
@@ -1551,7 +1797,11 @@
   }
 
   function bindMockupLiveSliders() {
-    document.getElementById('customSkinPicker')?.addEventListener('input', e => { state.mockup.skinHex = e.target.value; });
+    document.getElementById('customSkinPicker')?.addEventListener('input', e => {
+      state.mockup.skinHex = e.target.value;
+      const r = document.getElementById('skinHexReadout');
+      if (r) r.textContent = e.target.value.toUpperCase();
+    });
     document.getElementById('undertoneSlider')?.addEventListener('input', e => {
       state.mockup.undertone = Number(e.target.value);
       const r = document.getElementById('undertoneReadout');
@@ -1574,7 +1824,7 @@
     });
   }
 
-  // Global Delegated Event Handler
+  // Global Delegated Event Handler (zero-flicker partial updates wherever possible!)
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-action]');
     if (!btn) {
@@ -1601,10 +1851,55 @@
         break;
       }
 
-      case 'landing-sig-filter':
-        state.landingGalleryFilter = val;
-        renderApp();
+      case 'scroll-top-smart': {
+        if (state.route === 'mockup') {
+          const st = document.getElementById('mockupStageSection');
+          if (st) st.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
         break;
+      }
+
+      case 'landing-sig-filter': {
+        state.landingGalleryFilter = val;
+        const signatureIds = ['m28', 'w01', 'm25', 'w07', 'm31', 'w08', 'm30', 'w12', 'm33', 'w13', 'm36', 'w15'];
+        const allSigs = signatureIds.map(sid => CAT.ALL_WATCHES.find(w => w.id === sid)).filter(Boolean);
+        const visibleSigs = val === 'all' ? allSigs : allSigs.filter(w => w.gender === val);
+        const grid = document.getElementById('landingSignatureGrid');
+        if (grid) {
+          grid.innerHTML = visibleSigs.map(w => `
+            <article class="pedestal-card ${w.gender === 'women' ? 'is-women-pedestal' : ''}">
+              <div class="watch-card-top">
+                <span class="demand-tag">★ ${w.demandScore}/100 • ${w.demandLabel}</span>
+                <span class="demand-tag" style="color:var(--success);border-color:rgba(69,168,122,0.3);">${w.yoyTrend}</span>
+              </div>
+              <div class="pedestal-stage" data-action="try-watch" data-id="${w.id}">
+                ${renderWatchVisualHtml(w, 'card')}
+              </div>
+              <div class="watch-body">
+                <div class="watch-maison">${w.maison} • ${w.gender === 'women' ? 'Pour Elle' : 'Pour Lui'}</div>
+                <h3 class="watch-name" data-action="open-dossier" data-id="${w.id}">${w.name}</h3>
+                <div class="watch-specs-line">${w.caseDiameter}mm • ${w.caseMaterial} • ${w.dialName}</div>
+                <div class="watch-price-row">
+                  <span class="watch-price">${formatUSD(w.price)}</span>
+                  <span class="watch-trend">${w.waitlist}</span>
+                </div>
+                <div class="watch-card-actions">
+                  <button class="card-btn card-btn-try" data-action="try-watch" data-id="${w.id}">${wristIconSvg(14)} <span>${t('tryOnWrist')}</span></button>
+                  <button class="card-btn card-btn-bag" data-action="open-dossier" data-id="${w.id}"><span>Specs</span></button>
+                </div>
+              </div>
+            </article>
+          `).join('');
+          document.querySelectorAll('[data-action="landing-sig-filter"]').forEach(b => b.classList.toggle('active', b.dataset.val === val));
+          paintAllVisibleWatchCanvases();
+        } else {
+          renderApp();
+        }
+        break;
+      }
 
       case 'landing-ai-quick':
         openAiDrawer(val);
@@ -1644,34 +1939,39 @@
         const g = val === 'women' ? 'women' : 'men';
         state.mockup.gender = g;
         state.mockupListScope = g;
-        const first = g === 'women' ? CAT.WOMENS_WATCHES[5] : CAT.MENS_WATCHES[18];
+        state.filters.category = 'All';
+        const first = g === 'women' ? CAT.WOMENS_WATCHES[6] : CAT.MENS_WATCHES[27];
         const prev = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId);
         state.mockupWatchId = first.id;
         state.mockup.caseDiameter = first.caseDiameter;
         state.mockup.companionJewelry = false;
         state.mockup.metalKey = 'keep'; state.mockup.dialId = 'keep'; state.mockup.bezelId = 'keep'; state.mockup.strapId = 'keep';
+        WRIST.preloadWatchPhotos(g === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
         WRIST.triggerWatchTransition(prev, first.id, state.mockup);
-        renderApp();
-        startMockupLoop();
+        syncBodyTheme();
+        updateMockupGenderButtons();
+        updateMockupCustomizerPanel();
+        updateCatalogGridOnly();
+        updateMockupHudAndHighlights();
         break;
       }
 
       case 'mockup-scope':
         state.mockupListScope = val;
         state.filters.category = 'All';
-        renderApp();
-        startMockupLoop();
+        updateCatalogGridOnly();
         break;
 
-      case 'mockup-tab': state.mockupTab = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-skin': state.mockup.skinHex = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-light': state.mockup.lighting = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-jewelry': state.mockup.companionJewelry = (val === 'true'); renderApp(); startMockupLoop(); break;
-      case 'mockup-metal': state.mockup.metalKey = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-dial': state.mockup.dialId = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-bezel': state.mockup.bezelId = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-strap': state.mockup.strapId = val; renderApp(); startMockupLoop(); break;
-      case 'mockup-toggle-time': state.mockup.liveTime = !state.mockup.liveTime; renderApp(); startMockupLoop(); break;
+      // ZERO-FLICKER IN-PLACE MOCKUP CUSTOMIZER CONTROLS (never rebuilds page or resets canvas!)
+      case 'mockup-tab': state.mockupTab = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-skin': state.mockup.skinHex = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-light': state.mockup.lighting = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-jewelry': state.mockup.companionJewelry = (val === 'true'); updateMockupCustomizerPanel(); break;
+      case 'mockup-metal': state.mockup.metalKey = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-dial': state.mockup.dialId = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-bezel': state.mockup.bezelId = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-strap': state.mockup.strapId = val; updateMockupCustomizerPanel(); break;
+      case 'mockup-toggle-time': state.mockup.liveTime = !state.mockup.liveTime; updateMockupCustomizerPanel(); break;
 
       case 'mockup-download': {
         const cv = document.getElementById('wristMockupCanvas');
@@ -1700,17 +2000,17 @@
         state.lang = state.lang === 'en' ? 'bn' : 'en';
         saveStorage('vl_lang', state.lang);
         renderApp();
-        if (state.route === 'mockup') startMockupLoop();
+        if (state.route === 'mockup') { observeMockupStageVisibility(); startMockupLoop(); }
         if (state.aiOpen) renderAiDrawer();
         break;
 
       case 'set-category':
         state.filters.category = val;
-        renderApp();
-        if (state.route === 'mockup') startMockupLoop();
+        updateCatalogGridOnly();
         break;
 
-      case 'open-dossier': openDossier(id); break;
+      case 'open-dossier': openDossier(id, false); break;
+      case 'toggle-dossier-view': openDossier(id, !state.dossierShowLiveCanvas); break;
       case 'close-dossier': closeDossier(); break;
 
       case 'open-ai': openAiDrawer(); break;
@@ -1732,35 +2032,48 @@
         state.bag = state.bag.filter(i => i.key !== btn.dataset.key);
         saveStorage('vl_bag', state.bag);
         renderBagDrawer();
-        renderApp();
-        if (state.route === 'mockup') startMockupLoop();
+        updateHeaderCountersOnly();
         break;
       case 'checkout-bag':
         state.bag = [];
         saveStorage('vl_bag', state.bag);
         document.getElementById('bagDrawerBackdrop').classList.remove('open');
-        renderApp();
-        if (state.route === 'mockup') startMockupLoop();
+        updateHeaderCountersOnly();
         showToast('Concierge Order Reserved! Geneva Advisor will contact you shortly.');
         break;
 
-      case 'toggle-wish':
-        state.wishlist = state.wishlist.includes(id) ? state.wishlist.filter(x => x !== id) : [...state.wishlist, id];
+      case 'toggle-wish': {
+        const added = !state.wishlist.includes(id);
+        state.wishlist = added ? [...state.wishlist, id] : state.wishlist.filter(x => x !== id);
         saveStorage('vl_wishlist', state.wishlist);
-        renderApp();
-        if (state.route === 'mockup') startMockupLoop();
+        btn.classList.toggle('active', added);
+        btn.textContent = added ? '♥' : '♡';
+        updateHeaderCountersOnly();
         break;
+      }
 
-      case 'toggle-compare':
-        if (state.compareIds.includes(id)) state.compareIds = state.compareIds.filter(x => x !== id);
-        else if (state.compareIds.length < 3) state.compareIds.push(id);
-        else showToast('Compare supports up to 3 watches');
-        renderApp();
-        if (state.route === 'mockup') startMockupLoop();
+      case 'toggle-compare': {
+        let nowCmp = false;
+        if (state.compareIds.includes(id)) {
+          state.compareIds = state.compareIds.filter(x => x !== id);
+        } else if (state.compareIds.length < 3) {
+          state.compareIds.push(id);
+          nowCmp = true;
+        } else {
+          showToast('Compare supports up to 3 watches');
+          break;
+        }
+        btn.classList.toggle('active', nowCmp);
+        renderCompareTray();
         break;
+      }
       case 'open-compare': openCompareModal(); break;
       case 'close-compare': document.getElementById('compareModalBackdrop').classList.remove('open'); break;
-      case 'clear-compare': state.compareIds = []; renderApp(); if (state.route === 'mockup') startMockupLoop(); break;
+      case 'clear-compare':
+        state.compareIds = [];
+        document.querySelectorAll('[data-action="toggle-compare"].active').forEach(b => b.classList.remove('active'));
+        renderCompareTray();
+        break;
 
       case 'open-salon': openSalonModal(); break;
       case 'close-salon': document.getElementById('salonModalBackdrop').classList.remove('open'); break;
@@ -1788,7 +2101,9 @@
   // Boot app
   renderApp();
   if (state.route === 'mockup') {
+    WRIST.preloadWatchPhotos(state.mockup.gender === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
     WRIST.triggerWatchTransition(null, state.mockupWatchId, state.mockup);
+    observeMockupStageVisibility();
     startMockupLoop();
   }
 })();
