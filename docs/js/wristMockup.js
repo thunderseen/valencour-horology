@@ -1,12 +1,11 @@
 /**
- * MAISON VALENCOUR — Photorealistic Wrist Try-On & 60fps Velvet Motion Engine (v4)
- *  - Real luxury watch transparent studio photographs mounted directly onto real Men's & Women's hands
- *  - Offscreen graded wrist photography cache: ZERO per-frame ctx.filter GPU overhead (<0.2ms/frame!)
- *  - Native radial-gradient organic skin contact shadows: ZERO per-frame blur() stalls
- *  - source-atop offscreen watch compositor: cylindrical wrist-edge wrap & sapphire shimmer affect
- *    ONLY opaque watch pixels — mathematically impossible to leave boxes/artifacts on human skin!
- *  - Seamless instant switch to customizable 3D horology renderer whenever user customizes
- *    case metal, dial, bezel, or strap in Tab 2 ("Customize Watch").
+ * SEEN HOROLOGY (by Jayed Jaman Seen) — Photorealistic Wrist Try-On & 60fps Velvet Motion Engine (v5)
+ *  - Real luxury watch transparent studio PNGs (built-in + Admin Auto-Scanned) mounted onto real Men's & Women's hands
+ *  - Automatic Strap-Reach Detection & Matched Strap Continuation: if any real photo or user-uploaded watch
+ *    has shorter/cropped straps, a matched realistic strap bridges seamlessly behind the lugs around the wrist!
+ *  - Per-watch micro-calibration (wristScale, wristOffsetX, wristOffsetY, wristRot) + Live Admin Wrist Preview
+ *  - Offscreen graded wrist photography cache: ZERO per-frame ctx.filter GPU overhead (<0.2ms/frame)
+ *  - Native radial-gradient organic skin contact shadows + interactive pointer-parallax studio gleam
  */
 (function (root) {
   'use strict';
@@ -35,6 +34,8 @@
   let lastWristCacheKey = '';
   let watchLayerCanvas = null;
   let watchLayerCtx = null;
+  let probeCanvas = null;
+  let probeCtx = null;
 
   function ensureOffscreenCanvases(w, h, dpr) {
     const pw = Math.round(w * dpr);
@@ -75,7 +76,7 @@
     let img = watchPhotoCache.get(url);
     if (!img) {
       img = new Image();
-      img.crossOrigin = 'anonymous';
+      if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
       img.decoding = 'async';
       img.src = url;
       watchPhotoCache.set(url, img);
@@ -88,6 +89,42 @@
     watches.forEach(w => {
       if (w && w.photoUrl) getWatchPhoto(w.photoUrl);
     });
+  }
+
+  /**
+   * Measures once per loaded watch PNG whether top/bottom straps already reach full wrist edges,
+   * so short-strap or head-only watch cutouts automatically receive a seamless matched strap bridge!
+   */
+  function getStrapReach(img) {
+    if (img._strapReach) return img._strapReach;
+    try {
+      if (!probeCanvas) {
+        probeCanvas = document.createElement('canvas');
+        probeCanvas.width = 64;
+        probeCanvas.height = 80;
+        probeCtx = probeCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      probeCtx.clearRect(0, 0, 64, 80);
+      probeCtx.drawImage(img, 0, 0, 64, 80);
+      const data = probeCtx.getImageData(0, 0, 64, 80).data;
+      let topY = 80, botY = 0;
+      for (let y = 0; y < 80; y++) {
+        for (let x = 20; x <= 44; x++) {
+          if (data[(y * 64 + x) * 4 + 3] > 110) {
+            if (y < topY) topY = y;
+            if (y > botY) botY = y;
+            break;
+          }
+        }
+      }
+      img._strapReach = {
+        topFrac: topY / 80,
+        botFrac: botY / 80
+      };
+    } catch (_) {
+      img._strapReach = { topFrac: 0.14, botFrac: 0.86 };
+    }
+    return img._strapReach;
   }
 
   function resolveSkinPhotoAndGrade(skinHex, undertone = 0) {
@@ -177,16 +214,13 @@
     transition.startTime = performance.now();
   }
 
-  /**
-   * GPU-fast organic soft elliptical contact shadow using native radial gradient (ZERO blur() stalls!).
-   */
   function drawSoftEllipticalShadow(ctx, cx, cy, rx, ry, alpha) {
     if (alpha <= 0.005 || rx <= 1 || ry <= 1) return;
     ctx.save();
     ctx.translate(cx, cy);
     ctx.scale(rx, ry);
     const g = ctx.createRadialGradient(0, 0, 0.08, 0, 0, 1);
-    g.addColorStop(0, `rgba(0, 0, 0, ${(alpha).toFixed(3)})`);
+    g.addColorStop(0, `rgba(0, 0, 0, ${alpha.toFixed(3)})`);
     g.addColorStop(0.58, `rgba(0, 0, 0, ${(alpha * 0.56).toFixed(3)})`);
     g.addColorStop(0.84, `rgba(0, 0, 0, ${(alpha * 0.16).toFixed(3)})`);
     g.addColorStop(1, 'rgba(0, 0, 0, 0)');
@@ -198,10 +232,12 @@
   }
 
   /**
-   * Renders a genuine real watch studio PNG cutout cleanly onto the real human wrist
-   * via offscreen source-atop compositing so wrap-shadows & sapphire shimmer touch ONLY watch pixels.
+   * Renders a real studio watch PNG cutout cleanly onto the real human wrist with:
+   *  - Per-watch micro-calibration (wristScale, wristOffsetX, wristOffsetY, wristRot)
+   *  - Automatic matched strap continuation whenever top/bottom photo straps stop shy of the arm edge
+   *  - Offscreen source-atop cylindrical edge shading & sapphire landing/parallax shimmer
    */
-  function drawRealWatchPhotoMounted(ctx, img, watch, wx, wy, wristY, wristHalf, watchR, anim) {
+  function drawRealWatchPhotoMounted(ctx, img, watch, wx, wy, wristY, wristHalf, watchR, anim, lightShift) {
     const { scale, rot, strapUnfurl, glintProgress } = anim;
     const lc = watchLayerCtx;
     const LW = watchLayerCanvas.width;
@@ -209,29 +245,61 @@
     const midX = LW / 2;
     const midY = LH / 2;
 
+    const wScale = clamp(Number(watch.wristScale) || 1, 0.65, 1.5);
+    const calX = Number(watch.wristOffsetX) || 0;
+    const calY = Number(watch.wristOffsetY) || 0;
+    const calRot = ((Number(watch.wristRot) || 0) * Math.PI) / 180;
+
+    const finalWx = wx + calX;
+    const finalWy = wy + calY;
+    const finalRot = rot + calRot;
+
     lc.setTransform(1, 0, 0, 1, 0, 0);
     lc.clearRect(0, 0, LW, LH);
 
-    // Scale real watch PNG so its measured physical case matches exact watchR diameter
-    const targetCaseDia = watchR * 2.12;
+    const targetCaseDia = watchR * 2.12 * wScale;
     const caseFrac = watch.caseDiaFrac || 0.5423;
     const drawW = (targetCaseDia / caseFrac) * scale;
     const drawH = drawW * (img.naturalHeight / img.naturalWidth);
 
-    // Real wrist top/bottom clip boundaries relative to watch center (wy)
     const unfurlHalf = wristHalf * (0.48 + 0.55 * strapUnfurl);
-    const relTop = (wristY - wy) - unfurlHalf;
-    const relBot = (wristY - wy) + unfurlHalf;
+    const relTop = (wristY - finalWy) - unfurlHalf;
+    const relBot = (wristY - finalWy) + unfurlHalf;
 
     lc.save();
     lc.translate(midX, midY);
 
-    // Clip straps tightly to real human arm contour (never spills into stone/slate background!)
+    // Clip cleanly to real wrist contour
     lc.beginPath();
-    lc.roundRect(-drawW * 0.65, relTop, drawW * 1.3, relBot - relTop, 22);
+    lc.roundRect(-drawW * 0.72, relTop, drawW * 1.44, relBot - relTop, 22);
     lc.clip();
 
-    lc.rotate(rot);
+    lc.rotate(finalRot);
+
+    // Automatic seamless strap continuation ONLY on sides where the source photo strap stops short of the arm edge!
+    const reach = getStrapReach(img);
+    const topPxFromCenter = (0.5 - reach.topFrac) * drawH;
+    const botPxFromCenter = (reach.botFrac - 0.5) * drawH;
+    const neededDirs = [];
+    if (topPxFromCenter < wristHalf * 0.92) neededDirs.push(-1);
+    if (botPxFromCenter < wristHalf * 0.92) neededDirs.push(1);
+
+    if (neededDirs.length && root.ValencourRenderer && root.ValencourRenderer.drawStrapOnly) {
+      const bridgeR = watchR * 0.90 * scale * wScale;
+      const exactStrapLen = Math.max(18, wristHalf * 1.06 - bridgeR * 0.78);
+      root.ValencourRenderer.drawStrapOnly(lc, watch, 0, 0, bridgeR, {
+        strapLength: exactStrapLen,
+        strapUnfurl,
+        widthScale: 0.78,
+        taperFactor: 0.92,
+        wristFade: true,
+        skipStrapShadow: true,
+        onlyDirs: neededDirs,
+        lightShift
+      });
+    }
+
+    // Crisp real luxury watch photograph on top
     lc.drawImage(img, -drawW / 2, -drawH / 2, drawW, drawH);
     lc.restore();
 
@@ -243,7 +311,7 @@
     const wrapBand = Math.max(14, wristHalf * 0.28);
 
     const gTop = lc.createLinearGradient(0, topEdgeY, 0, topEdgeY + wrapBand);
-    gTop.addColorStop(0, 'rgba(6, 5, 4, 0.52)');
+    gTop.addColorStop(0, 'rgba(6, 5, 4, 0.54)');
     gTop.addColorStop(0.55, 'rgba(6, 5, 4, 0.14)');
     gTop.addColorStop(1, 'rgba(6, 5, 4, 0)');
     lc.fillStyle = gTop;
@@ -256,7 +324,21 @@
     lc.fillStyle = gBot;
     lc.fillRect(0, botEdgeY - wrapBand, LW, wrapBand);
 
-    // Dual-angle sapphire & polished metal landing shimmer strictly on opaque watch pixels
+    // Subtle live pointer-parallax sapphire reflection + landing shimmer (strictly source-atop!)
+    if (Math.abs(lightShift) > 0.04) {
+      lc.save();
+      lc.translate(midX, midY);
+      const pxShift = clamp(lightShift, -1.2, 1.2) * watchR * 0.85;
+      lc.rotate(-0.48);
+      const pGlint = lc.createLinearGradient(pxShift - watchR * 0.55, 0, pxShift + watchR * 0.55, 0);
+      pGlint.addColorStop(0, 'rgba(255,255,255,0)');
+      pGlint.addColorStop(0.5, 'rgba(255,252,242,0.16)');
+      pGlint.addColorStop(1, 'rgba(255,255,255,0)');
+      lc.fillStyle = pGlint;
+      lc.fillRect(-watchR * 1.4, -watchR * 1.4, watchR * 2.8, watchR * 2.8);
+      lc.restore();
+    }
+
     if (glintProgress >= 0 && glintProgress <= 1) {
       lc.save();
       lc.translate(midX, midY);
@@ -264,7 +346,7 @@
       lc.rotate(-0.52);
       const glintG = lc.createLinearGradient(sweepX - watchR * 0.55, 0, sweepX + watchR * 0.55, 0);
       glintG.addColorStop(0, 'rgba(255,255,255,0)');
-      glintG.addColorStop(0.45, 'rgba(255,250,235,0.42)');
+      glintG.addColorStop(0.45, 'rgba(255,250,235,0.44)');
       glintG.addColorStop(0.62, 'rgba(225,240,255,0.20)');
       glintG.addColorStop(1, 'rgba(255,255,255,0)');
       lc.fillStyle = glintG;
@@ -273,14 +355,9 @@
     }
     lc.restore();
 
-    // Blit crisp composited real watch directly onto main wrist scene
-    ctx.drawImage(watchLayerCanvas, wx - midX, wy - midY);
+    ctx.drawImage(watchLayerCanvas, finalWx - midX, finalWy - midY);
   }
 
-  /**
-   * Draws either the genuine real watch photograph OR the bespoke 3D Canvas horology watch
-   * seamlessly mounted onto the real human wrist photo.
-   */
   function drawMountedWatch(ctx, watch, wristX, wristY, wristHalf, watchR, anim, lightShift) {
     const {
       offsetX = 0,
@@ -295,64 +372,67 @@
 
     if (alpha <= 0.01) return;
 
+    const wScale = clamp(Number(watch.wristScale) || 1, 0.65, 1.5);
+    const calX = Number(watch.wristOffsetX) || 0;
+    const calY = Number(watch.wristOffsetY) || 0;
     const wx = wristX + offsetX;
     const wy = wristY + liftY;
 
     ctx.save();
     ctx.globalAlpha = clamp(alpha, 0, 1);
 
-    // 1. GPU-Native Soft Organic Skin Contact Shadow (tight radial gradients, ZERO blur() lag!)
+    // 1. GPU-Native Soft Organic Skin Contact Shadow
     const shOffX = lerp(4, 14, altitude);
     const shOffY = lerp(7, 22, altitude);
-    const shSpread = lerp(1.16, 1.38, altitude);
+    const shSpread = lerp(1.16, 1.38, altitude) * wScale;
     const shAlpha = lerp(0.46, 0.14, altitude) * alpha;
 
-    // Case contact shadow onto skin
     drawSoftEllipticalShadow(
       ctx,
-      wx + shOffX,
-      wristY + shOffY + liftY * 0.22,
+      wx + calX + shOffX,
+      wristY + calY + shOffY + liftY * 0.22,
       watchR * shSpread * scale,
       Math.min(wristHalf * 1.04, watchR * shSpread * scale),
       shAlpha
     );
 
-    // Narrow strap contact shadow strictly along strap band
     if (strapUnfurl > 0.22) {
       drawSoftEllipticalShadow(
         ctx,
-        wx + shOffX * 0.45,
+        wx + calX + shOffX * 0.45,
         wristY + 2,
-        watchR * 0.64 * scale,
+        watchR * 0.64 * scale * wScale,
         wristHalf * 0.98 * strapUnfurl,
         shAlpha * 0.52
       );
     }
 
-    // 2. Real Luxury Watch Studio Photograph Path (when watch has photoUrl & no custom DNA override)
+    // 2. Real Luxury Watch Studio Photograph Path (built-in OR Admin Auto-Scanned!)
     const realImg = (!watch._isBespokeOverride && watch.photoUrl) ? getWatchPhoto(watch.photoUrl) : null;
     if (realImg && realImg.complete && realImg.naturalWidth > 0) {
       drawRealWatchPhotoMounted(ctx, realImg, watch, wx, wy, wristY, wristHalf, watchR, {
         scale, rot, strapUnfurl, glintProgress
-      });
+      }, lightShift);
       ctx.restore();
       return;
     }
 
-    // 3. Fallback / Bespoke Customized 3D Canvas Horology Watch Path
+    // 3. Bespoke Customizable 3D Canvas Horology Watch Path
+    const calRot = ((Number(watch.wristRot) || 0) * Math.PI) / 180;
+    const effR = watchR * wScale;
     ctx.save();
     const wrapTop = wristY - wristHalf * 1.01;
     const wrapBot = wristY + wristHalf * 1.01;
     ctx.beginPath();
-    ctx.roundRect(wx - watchR * 1.4, wrapTop, watchR * 2.8, wrapBot - wrapTop, 26);
+    ctx.roundRect(wx + calX - effR * 1.4, wrapTop, effR * 2.8, wrapBot - wrapTop, 26);
     ctx.clip();
 
-    ctx.translate(wx, wy);
+    ctx.translate(wx + calX, wy + calY);
     ctx.scale(scale, scale);
-    ctx.rotate(rot);
+    ctx.rotate(rot + calRot);
 
-    const exactStrapLen = Math.max(20, (wristHalf * 1.03) / scale - watchR * 0.80);
-    root.ValencourRenderer.drawWatch(ctx, watch, 0, 0, watchR, {
+    const exactStrapLen = Math.max(20, (wristHalf * 1.03) / scale - effR * 0.80);
+    root.ValencourRenderer.drawWatch(ctx, watch, 0, 0, effR, {
       strapLength: exactStrapLen,
       strapUnfurl,
       taperFactor: 0.96,
@@ -364,10 +444,10 @@
     ctx.restore();
 
     ctx.save();
-    ctx.translate(wx, wy);
+    ctx.translate(wx + calX, wy + calY);
     ctx.scale(scale, scale);
-    ctx.rotate(rot);
-    root.ValencourRenderer.drawWatch(ctx, watch, 0, 0, watchR, {
+    ctx.rotate(rot + calRot);
+    root.ValencourRenderer.drawWatch(ctx, watch, 0, 0, effR, {
       skipStrap: true,
       lightShift,
       timeSec: performance.now() / 1000
@@ -376,17 +456,17 @@
     if (glintProgress >= 0 && glintProgress <= 1) {
       ctx.save();
       ctx.beginPath();
-      ctx.arc(0, 0, watchR * 0.96, 0, Math.PI * 2);
+      ctx.arc(0, 0, effR * 0.96, 0, Math.PI * 2);
       ctx.clip();
-      const sweepX = lerp(-watchR * 2.4, watchR * 2.4, easeInOutCubic(glintProgress));
+      const sweepX = lerp(-effR * 2.4, effR * 2.4, easeInOutCubic(glintProgress));
       ctx.rotate(-0.52);
-      const glintG = ctx.createLinearGradient(sweepX - watchR * 0.52, 0, sweepX + watchR * 0.52, 0);
+      const glintG = ctx.createLinearGradient(sweepX - effR * 0.52, 0, sweepX + effR * 0.52, 0);
       glintG.addColorStop(0, 'rgba(255,255,255,0)');
       glintG.addColorStop(0.45, 'rgba(255,250,235,0.44)');
       glintG.addColorStop(0.60, 'rgba(225,240,255,0.22)');
       glintG.addColorStop(1, 'rgba(255,255,255,0)');
       ctx.fillStyle = glintG;
-      ctx.fillRect(-watchR * 1.8, -watchR * 1.8, watchR * 3.6, watchR * 3.6);
+      ctx.fillRect(-effR * 1.8, -effR * 1.8, effR * 3.6, effR * 3.6);
       ctx.restore();
     }
 
@@ -394,9 +474,6 @@
     ctx.restore();
   }
 
-  /**
-   * Optional delicate curved 18k Rose-Gold Chain Bracelet (OFF by default)
-   */
   function drawDelicateGoldChain(ctx, wristX, wristY, wristHalf) {
     const bx = wristX + wristHalf * 1.15;
     ctx.save();
@@ -485,7 +562,6 @@
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // 1. Offscreen Cached Graded Photographic Human Wrist (0.15ms blit on steady frames!)
     const { toneKey, filterCss } = resolveSkinPhotoAndGrade(state.skinHex, state.undertone || 0);
     const photoKey = `${state.gender}-${toneKey}`;
     const img = imageCache[photoKey];
@@ -507,7 +583,6 @@
 
     ctx.drawImage(wristCacheCanvas, 0, 0, w, h);
 
-    // 2. Pixel-Aligned Real Wrist Coordinates (calibrated to real Men's & Women's studio photos)
     const isMen = state.gender === 'men';
     const wristX = w * ((isMen ? 0.415 : 0.398) + (state.wristOffset || 0) * 0.0022);
     const wristY = h * (isMen ? 0.514 : 0.511);
@@ -517,16 +592,14 @@
       drawDelicateGoldChain(ctx, wristX, wristY, wristHalf);
     }
 
-    // 3. Active Watch & Velvet Curved-Arc Transitional Landing Motion
     const activeWatch = buildCustomizedWatch(baseWatch, state);
     const baseWatchR = isMen ? h * 0.106 : h * 0.094;
     const watchR = clamp(baseWatchR * (activeWatch.caseDiameter / 40), h * 0.068, h * 0.130);
-    const lightShift = (state.tiltDeg || 0) / 25;
+    const lightShift = ((state.tiltDeg || 0) / 25) + (state.pointerLightX || 0) * 0.75;
     const userTiltRad = ((state.tiltDeg || 0) * Math.PI) / 180;
 
     const elapsed = performance.now() - transition.startTime;
 
-    // Outgoing Watch: silky lift & glide left-upward (0..380ms)
     if (transition.outgoingWatch && elapsed < 390) {
       const pOut = easeInOutCubic(elapsed / 390);
       const outR = clamp(baseWatchR * (transition.outgoingWatch.caseDiameter / 40), h * 0.068, h * 0.130);
@@ -542,7 +615,6 @@
       }, lightShift);
     }
 
-    // Incoming Watch: silky curved arc glide-in from top-right with quintic deceleration (120..980ms)
     const inStart = transition.outgoingWatch ? 120 : 0;
     const inDur = 860;
     const pIn = clamp((elapsed - inStart) / inDur, 0, 1);
@@ -570,12 +642,57 @@
     return activeWatch;
   }
 
+  /**
+   * Dedicated static/live wrist preview renderer used inside the Admin Panel Auto-Scan Calibrator
+   * so the owner can verify & fine-tune exact watch fit on Men's & Women's real hands BEFORE publishing!
+   */
+  function renderAdminPreviewWrist(canvas, watch, gender = 'men', toneKey = 'tan') {
+    preloadWristPhotos();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = 720, h = 405;
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    ensureOffscreenCanvases(1120, 630, 1);
+
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = gender === 'women' ? '#241c19' : '#14161a';
+    ctx.fillRect(0, 0, w, h);
+
+    const img = imageCache[`${gender}-${toneKey}`];
+    if (img && img.complete && img.naturalWidth > 0) {
+      ctx.drawImage(img, 0, 0, w, h);
+    }
+
+    const isMen = gender === 'men';
+    const wristX = w * (isMen ? 0.415 : 0.398);
+    const wristY = h * (isMen ? 0.514 : 0.511);
+    const wristHalf = h * (isMen ? 0.141 : 0.122);
+    const baseWatchR = isMen ? h * 0.106 : h * 0.094;
+    const watchR = clamp(baseWatchR * ((watch.caseDiameter || (isMen ? 40 : 32)) / 40), h * 0.068, h * 0.130);
+
+    // Scale Admin preview offsets proportionally from 630px stage space to 405px preview space
+    const scaledWatch = {
+      ...watch,
+      _isBespokeOverride: false,
+      wristOffsetX: (Number(watch.wristOffsetX) || 0) * (w / 1120),
+      wristOffsetY: (Number(watch.wristOffsetY) || 0) * (h / 630)
+    };
+
+    drawMountedWatch(ctx, scaledWatch, wristX, wristY, wristHalf, watchR, {
+      offsetX: 0, liftY: 0, scale: 1, alpha: 1, rot: 0, strapUnfurl: 1, altitude: 0, glintProgress: -1
+    }, 0.18);
+  }
+
   root.ValencourWristStudio = {
     preloadWristPhotos,
     preloadWatchPhotos,
     getWatchPhoto,
     triggerWatchTransition,
     renderWristScene,
+    renderAdminPreviewWrist,
     buildCustomizedWatch,
     resolveSkinPhotoAndGrade
   };

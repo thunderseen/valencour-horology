@@ -1,5 +1,5 @@
 /**
- * MAISON VALENCOUR — Client AI Horology Concierge & Demand API Adapter
+ * SEEN HOROLOGY (BY JAYED JAMAN SEEN) — Client AI Horology Concierge & Demand API Adapter
  * Calls POST /api/ai/watch-search when connected to the Node server,
  * and seamlessly runs identical built-in Bilingual Horology AI + optional
  * live Gemini/OpenAI API connection when used offline / in standalone mode.
@@ -176,7 +176,7 @@
 
     return {
       ok: true,
-      engine: 'valencour-horology-ai-v2',
+      engine: 'seen-horology-ai-v3',
       timestamp: new Date().toISOString(),
       collectedProfile: {
         gender: gender || 'Both Men & Women',
@@ -193,7 +193,7 @@
       },
       reply: isBangla
         ? `আপনার পছন্দ ও মার্কেট ডিমান্ড বিশ্লেষণ করে সেরা ${top.length}টি লাক্সারি ঘড়ি বাছাই করেছি। গড় ডিমান্ড স্কোর ${avgDemand}/100, এবং শীর্ষ বাছাই ${highestItem?.name} (${highestItem?.demandLabel}, ${highestItem?.yoyTrend})। যেকোনো কার্ডে "Try on Wrist" ক্লিক করে আপনার বডি কালারে পরে দেখুন!`
-        : `Based on your preferences and market demand analytics, here are ${top.length} curated Maison Valencour timepieces. Average Demand Index is ${avgDemand}/100, led by the ${highestItem?.name} (${highestItem?.demandLabel}, ${highestItem?.yoyTrend} YoY). Click "Try on Wrist" on any card to preview on your customized skin tone.`,
+        : `Based on your preferences and market demand analytics, here are ${top.length} curated SEEN Horology timepieces. Average Demand Index is ${avgDemand}/100, led by the ${highestItem?.name} (${highestItem?.demandLabel}, ${highestItem?.yoyTrend} YoY). Click "Try on Wrist" on any card to preview on your customized skin tone.`,
       followUpPrompts: isBangla
         ? ['রোজ গোল্ড ও ডায়মন্ড ঘড়ি দেখাও', '$15,000 এর নিচে হাই ডিমান্ড ঘড়ি', 'শ্যামলা/গাঢ় স্কিন টোনের সেরা ঘড়ি']
         : ['Highest-demand collector icons', 'Rose gold watches for deep skin tones', 'Luxury Swiss watches under $12,000'],
@@ -213,7 +213,7 @@
     const catalogCompact = cat.ALL_WATCHES.map(w =>
       `${w.id}|${w.gender}|${w.name}|$${w.price}|${w.category}|${w.caseMaterial}|${w.dialName}|demand:${w.demandScore}|trend:${w.yoyTrend}`
     ).join('\n');
-    const sys = `You are Maison Valencour Genève AI Watch Concierge. Reply in STRICT JSON: {"reply":"warm advisor note in user language","ids":["id1","id2","id3","id4"],"reasonsById":{"id1":["reason"]}}. Choose up to 4 IDs strictly from:\n${catalogCompact}`;
+    const sys = `You are SEEN Horology by Jayed Jaman Seen AI Watch Concierge. Reply in STRICT JSON: {"reply":"warm advisor note in user language","ids":["id1","id2","id3","id4"],"reasonsById":{"id1":["reason"]}}. Choose up to 4 IDs strictly from:\n${catalogCompact}`;
 
     try {
       let parsed = null, engine = baseline.engine;

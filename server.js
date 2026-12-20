@@ -1,5 +1,5 @@
 /**
- * MAISON VALENCOUR GENÈVE — Full-Stack Server & AI Watch Demand API
+ * SEEN HOROLOGY — BY JAYED JAMAN SEEN — Full-Stack Server & AI Watch Demand API
  * Zero-dependency Node.js HTTP server serving static assets + REST API:
  *   GET  /api/watches
  *   GET  /api/market-demand
@@ -252,7 +252,7 @@ function runLocalHorologyAI(payload) {
 
   const reply = isBangla
     ? `আপনার পছন্দ ও মার্কেট ডিমান্ড বিশ্লেষণ করে সেরা ${top.length}টি লাক্সারি ঘড়ি বাছাই করেছি। এই কালেকশনের গড় মার্কেট ডিমান্ড স্কোর **${avgDemand}/100**, এবং শীর্ষ বাছাই **${highestItem?.name}** (${highestItem?.demandLabel}, ${highestItem?.yoyTrend} ভ্যালু গ্রোথ)। নিচের যেকোনো কার্ড থেকে সরাসরি আপনার হাতে (Wrist Mockup) পরে দেখতে পারবেন!`
-    : `Based on your taste profile and live secondary-market demand analytics, I curated the top ${top.length} Maison Valencour timepieces. Average Demand Index is **${avgDemand}/100**, led by the **${highestItem?.name}** (${highestItem?.demandLabel}, ${highestItem?.yoyTrend} YoY appreciation). Tap any card below to try it on your wrist in our Mockup Studio.`;
+    : `Based on your taste profile and live secondary-market demand analytics, I curated the top ${top.length} SEEN Horology timepieces. Average Demand Index is **${avgDemand}/100**, led by the **${highestItem?.name}** (${highestItem?.demandLabel}, ${highestItem?.yoyTrend} YoY appreciation). Tap any card below to try it on your wrist in our Mockup Studio.`;
 
   const followUpPrompts = isBangla
     ? [
@@ -268,7 +268,7 @@ function runLocalHorologyAI(payload) {
 
   return {
     ok: true,
-    engine: 'valencour-horology-ai-v2',
+    engine: 'seen-horology-ai-v3',
     timestamp: new Date().toISOString(),
     collectedProfile,
     demandBrief: {
@@ -297,7 +297,7 @@ async function callExternalLLMIfConfigured(payload, baseline) {
     `${w.id}|${w.gender}|${w.name}|$${w.price}|${w.category}|${w.caseMaterial}|${w.dialName}|demand:${w.demandScore}|trend:${w.yoyTrend}|wait:${w.waitlist}`
   ).join('\n');
 
-  const systemPrompt = `You are the Master Horologist & Market Demand AI Concierge for Maison Valencour Genève.
+  const systemPrompt = `You are the Master Horologist & Market Demand AI Concierge for SEEN Horology by Jayed Jaman Seen.
 Analyze the user's preferences (may be in Bengali or English) and return STRICT JSON ONLY:
 {"reply": "concise warm luxury advisor answer in same language as user", "ids": ["id1","id2","id3","id4"], "reasonsById": {"id1": ["reason1","reason2"]}}
 Choose up to 4 watch IDs strictly from this catalog:\n${catalogCompact}`;
@@ -487,5 +487,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Maison Valencour Luxury Watch Store & AI API running on http://localhost:${PORT}`);
+  console.log(`SEEN Horology by Jayed Jaman Seen — Luxury Watch Store & AI API running on http://localhost:${PORT}`);
 });

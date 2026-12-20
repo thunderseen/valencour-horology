@@ -2366,3 +2366,483 @@ body.theme-women .dossier-real-photo {
   .dossier-body { grid-template-columns: 1fr; }
   .footer-inner { grid-template-columns: 1fr; }
 }
+
+/* ==========================================================================
+   SEEN HOROLOGY — BESPOKE LOGO LOCKUP, LIVE PULSE BAR, ADMIN PANEL & ACTIVE FEATURES
+   ========================================================================== */
+
+.brand-crest-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: #e6c67e;
+}
+
+.brand-crest-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: #f6efe3;
+}
+
+.header-brand-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent);
+}
+
+.header-brand-text {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+}
+
+/* LIVE HOROLOGY PULSE BAR (Dhaka & Geneva Live Clocks + Demand Pulse) */
+.live-pulse-bar {
+  background: #07090d;
+  color: #dfd6c7;
+  border-bottom: 1px solid rgba(202, 164, 91, 0.22);
+  padding: 6px 28px;
+  font-size: 0.69rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+body.theme-women .live-pulse-bar {
+  background: #efe3d6;
+  color: #46322b;
+  border-bottom-color: rgba(179, 111, 98, 0.25);
+}
+
+.live-pulse-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.live-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #45a87a;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.live-ticker-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-ticker-btn:hover { color: var(--accent); }
+
+.nav-icon-btn.admin-trigger {
+  border-color: var(--border);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-icon-btn.admin-trigger:hover,
+.nav-icon-btn.admin-trigger.active {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+
+/* INTERACTIVE CASEBACK ENGRAVING STUDIO (Inside Watch Dossier) */
+.engraving-studio-box {
+  margin-top: 4px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 14px;
+  align-items: center;
+}
+
+.caseback-medallion {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #f3dfaa 0%, #c8a253 56%, #7d5d21 100%);
+  border: 2px solid rgba(255, 245, 215, 0.65);
+  box-shadow: inset 0 0 12px rgba(40, 26, 8, 0.45), 0 8px 18px rgba(0, 0, 0, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  color: #24190a;
+}
+
+.caseback-medallion .cb-brand {
+  font-family: var(--font-serif);
+  font-size: 0.52rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  opacity: 0.72;
+}
+
+.caseback-medallion .cb-text {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 3px;
+  word-break: break-word;
+  max-width: 70px;
+}
+
+/* ==========================================================================
+   SEEN HOROLOGY ADMIN PANEL (#/admin) — AUTO-SCAN & LIVE WRIST CALIBRATOR
+   ========================================================================== */
+
+.admin-shell {
+  max-width: 1420px;
+  margin: 0 auto;
+  padding: 28px 32px 84px;
+}
+
+.admin-hero-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px 28px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.admin-hero-bar h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
+  font-weight: 500;
+  margin: 4px 0 4px;
+  line-height: 1.08;
+}
+
+.admin-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.admin-kpi-card {
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+}
+
+.admin-kpi-card .kpi-lbl {
+  font-size: 0.67rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.admin-kpi-card .kpi-val {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--accent);
+  margin-top: 6px;
+}
+
+.admin-kpi-card .kpi-sub {
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.admin-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 14px;
+}
+
+.admin-tab-btn {
+  padding: 10px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 2px;
+  color: var(--ink-muted);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: all 0.2s ease;
+}
+
+.admin-tab-btn:hover { border-color: var(--accent); color: var(--ink); }
+.admin-tab-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.admin-scan-grid {
+  display: grid;
+  grid-template-columns: 1.06fr 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.admin-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 22px 24px;
+}
+
+.admin-card h2 {
+  font-family: var(--font-serif);
+  font-size: 1.45rem;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.scan-dropzone {
+  position: relative;
+  border: 1.5px dashed var(--accent);
+  border-radius: 4px;
+  padding: 28px 20px;
+  text-align: center;
+  background: radial-gradient(circle at 50% 40%, rgba(202, 164, 91, 0.10), transparent 72%);
+  cursor: pointer;
+  overflow: hidden;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.scan-dropzone.drag-over {
+  background: rgba(202, 164, 91, 0.18);
+  border-style: solid;
+}
+
+.scan-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+@keyframes laserScan {
+  0% { top: 0%; }
+  50% { top: 96%; }
+  100% { top: 0%; }
+}
+
+.scan-laser-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #e8c77a, #ffffff, #e8c77a, transparent);
+  box-shadow: 0 0 18px rgba(232, 199, 122, 0.9);
+  animation: laserScan 1.1s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.scan-preview-duo {
+  display: grid;
+  grid-template-columns: 185px 1fr;
+  gap: 16px;
+  margin-top: 18px;
+  align-items: stretch;
+}
+
+.cutout-checker-box {
+  position: relative;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  min-height: 215px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background-color: #161a22;
+  background-image:
+    linear-gradient(45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255,255,255,0.05) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255,255,255,0.05) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255,255,255,0.05) 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+  overflow: hidden;
+}
+
+.cutout-checker-box img {
+  max-width: 155px;
+  max-height: 192px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.48));
+}
+
+.admin-wrist-preview-box {
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: #0d0f14;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-wrist-preview-box canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  display: block;
+  object-fit: cover;
+}
+
+.admin-wrist-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 10px;
+  background: rgba(12, 14, 19, 0.94);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-wrap: wrap;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.admin-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.admin-field.full { grid-column: 1 / -1; }
+
+.admin-field label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.admin-inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.admin-inv-card {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  align-items: center;
+}
+
+.admin-inv-card.is-custom {
+  border-color: var(--accent);
+}
+
+.admin-logo-presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.logo-preset-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 10px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 3px;
+  color: var(--accent);
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.logo-preset-btn.active,
+.logo-preset-btn:hover {
+  border-color: var(--accent);
+  background: var(--badge-bg);
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.admin-table th {
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.certificate-card {
+  padding: 24px;
+  border: 1.5px solid var(--accent);
+  background: radial-gradient(circle at 50% 0%, rgba(202, 164, 91, 0.12), var(--surface) 70%);
+  border-radius: 4px;
+  text-align: center;
+}
+
+@media (max-width: 1080px) {
+  .admin-kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .admin-scan-grid { grid-template-columns: 1fr; }
+  .scan-preview-duo { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .admin-shell { padding: 18px 14px 70px; }
+  .admin-form-grid { grid-template-columns: 1fr; }
+  .live-pulse-bar { padding: 6px 14px; font-size: 0.62rem; }
+}

@@ -14,7 +14,7 @@ module.exports = async function handler(req, res) {
   const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
   const baseline = globalThis.ValencourAI
     ? globalThis.ValencourAI.searchLocal(body)
-    : { ok: true, engine: 'valencour-horology-ai-v2', recommendations: catalog.ALL_WATCHES.slice(0, 4).map(w => ({ id: w.id, matchScore: 92, reasons: [w.demandLabel], watch: w })) };
+    : { ok: true, engine: 'seen-horology-ai-v3', recommendations: catalog.ALL_WATCHES.slice(0, 4).map(w => ({ id: w.id, matchScore: 92, reasons: [w.demandLabel], watch: w })) };
 
   // Optional live Gemini/OpenAI enrichment when server env key or request key is present
   const geminiKey = (body.provider === 'gemini' && body.apiKey) || process.env.GEMINI_API_KEY;
@@ -23,7 +23,7 @@ module.exports = async function handler(req, res) {
   if (geminiKey || openaiKey) {
     try {
       const compact = catalog.ALL_WATCHES.map(w => `${w.id}|${w.gender}|${w.name}|$${w.price}|${w.category}|demand:${w.demandScore}|trend:${w.yoyTrend}`).join('\n');
-      const sys = `You are Maison Valencour Genève AI Watch Concierge. Reply STRICT JSON: {"reply":"short warm advisor message in user language","ids":["id1","id2","id3","id4"],"reasonsById":{"id1":["reason"]}}. Choose up to 4 IDs from:\n${compact}`;
+      const sys = `You are SEEN Horology by Jayed Jaman Seen AI Watch Concierge. Reply STRICT JSON: {"reply":"short warm advisor message in user language","ids":["id1","id2","id3","id4"],"reasonsById":{"id1":["reason"]}}. Choose up to 4 IDs from:\n${compact}`;
       let parsed = null, engine = baseline.engine;
       if (geminiKey) {
         const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(geminiKey)}`, {

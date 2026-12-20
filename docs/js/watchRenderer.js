@@ -1,5 +1,5 @@
 /**
- * MAISON VALENCOUR — Museum-Grade 3D Horological Studio Rendering Engine (v3)
+ * SEEN HOROLOGY — Museum-Grade 3D Horological Studio Rendering Engine (v4)
  * Features:
  *  - Softly beveled 3D metallic case walls, radial satin brushing, mirror chamfers
  *  - Recessed rehaut/chapter ring & 3D applied indices with micro drop shadows
@@ -127,12 +127,14 @@
     const strapType = watch.strapType || 'oyster';
     const strapColor = watch.strapColor || metal.mid;
     const strapLen = opts.strapLength || R * 1.5;
-    const baseW = watch.caseShape === 'tank' ? R * 0.60 : watch.caseShape === 'oval' ? R * 0.46 : R * 0.62;
+    const widthScale = opts.widthScale || 1;
+    const baseW = (watch.caseShape === 'tank' ? R * 0.60 : watch.caseShape === 'oval' ? R * 0.46 : R * 0.62) * widthScale;
     const taper = opts.taperFactor || 0.78;
     const unfurl = opts.strapUnfurl != null ? opts.strapUnfurl : 1; // 0..1 smooth strap unfurl during transition
     const effectiveLen = Math.max(8, strapLen * unfurl);
+    const dirs = Array.isArray(opts.onlyDirs) ? opts.onlyDirs : [-1, 1];
 
-    for (const dir of [-1, 1]) {
+    for (const dir of dirs) {
       ctx.save();
       const startY = dir * R * 0.84;
       const endY = dir * (R * 0.84 + effectiveLen);
@@ -712,15 +714,17 @@
       }
     }
 
-    // Brand Signature
+    // Brand Signature (Dynamic SEEN Horology personal branding!)
+    const brandName = (root.SeenBrand && root.SeenBrand.dialWordmark) || 'SEEN';
+    const brandSub = (root.SeenBrand && root.SeenBrand.dialSub) || 'HOROLOGY';
     ctx.fillStyle = lightDial ? '#231d19' : '#ebe4d6';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.font = `600 ${Math.max(6, dialR * 0.095)}px Georgia, serif`;
-    ctx.fillText('VALENCOUR', 0, -dialR * 0.36);
-    ctx.font = `500 ${Math.max(4.5, dialR * 0.058)}px ui-sans-serif, system-ui, sans-serif`;
+    ctx.font = `700 ${Math.max(6.5, dialR * 0.115)}px Georgia, serif`;
+    ctx.fillText(brandName, 0, -dialR * 0.36);
+    ctx.font = `500 ${Math.max(4.5, dialR * 0.056)}px ui-sans-serif, system-ui, sans-serif`;
     ctx.fillStyle = lightDial ? 'rgba(40,32,26,0.68)' : 'rgba(225,215,196,0.72)';
-    ctx.fillText('GENÈVE', 0, -dialR * 0.25);
+    ctx.fillText(brandSub, 0, -dialR * 0.24);
 
     drawIndices(ctx, watch, metal, dialR, lightDial);
 
@@ -1023,5 +1027,15 @@
     });
   }
 
-  root.ValencourRenderer = { drawWatch, renderWatchCardCanvas, hexToRgb, shiftColor };
+  function drawStrapOnly(ctx, watch, cx, cy, R, opts = {}) {
+    const metals = root.ValencourCatalog.METAL_PALETTES;
+    const metal = metals[watch.metalKey] || metals.steel;
+    ctx.save();
+    ctx.translate(cx, cy);
+    if (opts.rotation) ctx.rotate(opts.rotation);
+    drawStrap(ctx, watch, metal, R, opts);
+    ctx.restore();
+  }
+
+  root.ValencourRenderer = { drawWatch, drawStrapOnly, renderWatchCardCanvas, hexToRgb, shiftColor };
 })(typeof window !== 'undefined' ? window : globalThis);

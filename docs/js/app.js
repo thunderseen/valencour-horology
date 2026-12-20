@@ -1,12 +1,13 @@
 /**
- * MAISON VALENCOUR GENÈVE — Upgraded SPA Controller
- *  - Split Landing (#/): Women's Left | Center Mockup Medallion | Men's Right
- *  - Men's Boutique (#/men): 36 luxury watches ($1,850–$485,000 USD, Low -> High)
- *  - Women's Boutique (#/women): 15 luxury watches ($2,200–$295,000 USD, Low -> High)
+ * SEEN HOROLOGY (By Jayed Jaman Seen) — Upgraded Luxury Horology SPA Controller
+ *  - Split Landing (#/): Women's Left | Center Mockup Medallion | Men's Right + Maison Details Page 2
+ *  - Men's Boutique (#/men): 36+ luxury watches ($ USD, Low -> High)
+ *  - Women's Boutique (#/women): 15+ luxury watches ($ USD, Low -> High)
  *  - Dedicated Full-Page Mockup (#/mockup):
- *      TOP: Photorealistic Human Hand + 60fps Automatic Transitional Watch Landing
- *      BOTTOM: Complete Watch List (36 Men's / 15 Women's / All 51) — tap any watch
- *              to smoothly transition it onto the realistic hand above!
+ *      TOP: Photorealistic Human Hand + 60fps Automatic Transitional Watch Landing + Pointer-Parallax Glint
+ *      BOTTOM: Complete Watch List — tap any watch to smoothly transition it onto the realistic hand!
+ *  - Founder Admin Panel (#/admin):
+ *      AI Auto-Scan Watch Uploader, Live Real-Hand Wrist Fit Calibrator, Brand/Logo Studio & Live Orders
  *  - AI Watch Concierge & Demand API (English + বাংলা)
  */
 (function () {
@@ -16,27 +17,44 @@
   const REN = window.ValencourRenderer;
   const WRIST = window.ValencourWristStudio;
   const AI = window.ValencourAI;
+  const ADMIN_ENG = window.SeenAdminEngine;
+  const ADMIN_UI = window.SeenAdminPanel;
 
   // Preload realistic studio wrist photos right away
   WRIST.preloadWristPhotos();
 
+  function getBrand() {
+    return (ADMIN_ENG && ADMIN_ENG.brand) || {
+      brandName: 'SEEN HOROLOGY',
+      dialWordmark: 'SEEN',
+      dialSub: 'HOROLOGY',
+      submark: 'BY JAYED JAMAN SEEN • DHAKA & GENÈVE',
+      founder: 'Jayed Jaman Seen',
+      handle: 'thunderseen',
+      email: 'thunderseen@gmail.com'
+    };
+  }
+
+  function renderBrandLogo(size = 38) {
+    return (ADMIN_ENG && ADMIN_ENG.renderBrandLogoHtml)
+      ? ADMIN_ENG.renderBrandLogoHtml(size)
+      : '';
+  }
+
   const I18N = {
     en: {
-      maison: 'VALENCOUR',
-      submark: 'GENÈVE • DEPUIS 1884',
       womenEyebrow: 'POUR ELLE • LEFT GALLERY',
       womenTitle: 'Women’s Haute Joaillerie',
-      womenSub: 'Luminous 18k rose gold, iridescent mother-of-pearl, and VVS1 diamond timepieces crafted for couture elegance.',
+      womenSub: 'Luminous 18k rose gold, iridescent mother-of-pearl, and VVS1 diamond timepieces curated by Jayed Jaman Seen.',
       womenCta: 'Enter Women’s Boutique',
       menEyebrow: 'POUR LUI • RIGHT GALLERY',
       menTitle: 'Men’s Haute Horlogerie',
-      menSub: 'Precision chronographs, ceramic divers, octagonal icons, and hand-finished flying tourbillons from Geneva.',
+      menSub: 'Precision chronographs, ceramic divers, octagonal icons, and hand-finished flying tourbillons in USD.',
       menCta: 'Enter Men’s Boutique',
       centerMockupTitle: 'Wrist Mockup',
       centerMockupSub: 'Realistic Hand Try-On',
       aiConcierge: 'AI Watch API',
-      switchMen: 'Men’s (36)',
-      switchWomen: 'Women’s (15)',
+      adminStudio: 'Admin',
       bag: 'Bag',
       tryOnWrist: 'Try on Hand',
       addToBag: 'Add to Bag',
@@ -47,21 +65,18 @@
       heroSearchPlaceholder: 'Ask AI: "High-demand watch under $15k" or বাংলা...'
     },
     bn: {
-      maison: 'VALENCOUR',
-      submark: 'জেনেভা • ১৮৮৪ থেকে',
       womenEyebrow: 'মেয়েদের কালেকশন • বাম গ্যালারি',
       womenTitle: 'মেয়েদের লাক্সারি ঘড়ি',
-      womenSub: '১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল এবং ভিভিএস১ ডায়মন্ড খচিত অভিজাত ১৫টি নারীদের লাক্সারি ঘড়ি।',
+      womenSub: '১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল এবং ভিভিএস১ ডায়মন্ড খচিত অভিজাত নারীদের লাক্সারি ঘড়ির সম্ভার।',
       womenCta: 'মেয়েদের কালেকশন দেখুন',
       menEyebrow: 'ছেলেদের কালেকশন • ডান গ্যালারি',
       menTitle: 'ছেলেদের লাক্সারি ঘড়ি',
-      menSub: 'সুইস ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল আইকন এবং বিরল ফ্লাইং ট্যুরবিলন — ৩৬টি এক্সপেন্সিভ ঘড়ির সম্ভার।',
+      menSub: 'সুইস ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল আইকন এবং বিরল ফ্লাইং ট্যুরবিলন — এক্সক্লুসিভ লাক্সারি ঘড়ির কালেকশন।',
       menCta: 'ছেলেদের কালেকশন দেখুন',
       centerMockupTitle: 'মকআপ স্টুডিও',
       centerMockupSub: 'রিয়েলিস্টিক হাতে দেখুন',
       aiConcierge: 'এআই সার্চ API',
-      switchMen: 'ছেলেদের (৩৬)',
-      switchWomen: 'মেয়েদের (১৫)',
+      adminStudio: 'অ্যাডমিন',
       bag: 'ব্যাগ',
       tryOnWrist: 'হাতে বসান',
       addToBag: 'ব্যাগে যোগ',
@@ -89,6 +104,8 @@
     wishlist: loadStorage('vl_wishlist', []),
     compareIds: [],
     bagTab: 'bag',
+    bagCheckoutMode: false,
+    lastOrderCert: null,
 
     // Dedicated Full-Page Realistic Mockup State
     landingGalleryFilter: 'all', // 'all' | 'men' | 'women'
@@ -107,6 +124,7 @@
       companionJewelry: false,
       lighting: 'boutique',
       tiltDeg: 0,
+      pointerLightX: 0,
       liveTime: true,
       metalKey: 'keep',
       dialId: 'keep',
@@ -126,7 +144,9 @@
     aiLoading: false,
 
     dossierWatchId: null,
-    dossierShowLiveCanvas: false
+    dossierShowLiveCanvas: false,
+    dossierEngraving: '',
+    pulseTickerIdx: 0
   };
 
   let mockupRaf = null;
@@ -135,6 +155,7 @@
   let stageObserver = null;
   let canvasObserver = null;
   let revealObserver = null;
+  let liveClockTimer = null;
   const renderedCanvasCache = new Map();
 
   function renderWatchVisualHtml(w, variant = 'card') {
@@ -142,17 +163,38 @@
       if (variant === 'mini') {
         return `<img class="mini-ai-photo" src="${w.photoUrl}" alt="${escapeHtml(w.name)}" decoding="async" />`;
       }
-      return `<img class="watch-real-photo" src="${w.photoUrl}" alt="${escapeHtml(w.name)}" decoding="async" /><span class="real-photo-pill">Real Photo</span>`;
+      const badge = w.isCustomAdmin
+        ? `<span class="real-photo-pill" style="background:rgba(202,164,91,0.22);border-color:rgba(202,164,91,0.7);">✦ ${escapeHtml(getBrand().dialWordmark)} Upload</span>`
+        : `<span class="real-photo-pill">Real Photo</span>`;
+      return `<img class="watch-real-photo" src="${w.photoUrl}" alt="${escapeHtml(w.name)}" decoding="async" />${badge}`;
     }
     const isMini = variant === 'mini';
     return `<canvas class="${isMini ? 'mini-ai-canvas' : 'watch-card-canvas'}" data-render-watch="${w.id}" width="${isMini ? 120 : 240}" height="${isMini ? 144 : 290}"></canvas>`;
   }
 
-  function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k; }
+  function t(k) {
+    const b = getBrand();
+    if (k === 'maison') return b.brandName;
+    if (k === 'submark') return b.submark;
+    if (k === 'switchMen') return state.lang === 'bn' ? `ছেলেদের (${CAT.MENS_WATCHES.length})` : `Men’s (${CAT.MENS_WATCHES.length})`;
+    if (k === 'switchWomen') return state.lang === 'bn' ? `মেয়েদের (${CAT.WOMENS_WATCHES.length})` : `Women’s (${CAT.WOMENS_WATCHES.length})`;
+    return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+  }
 
   // All prices strictly in USD ($) as requested
   function formatUSD(amount) {
     return '$' + Math.round(Number(amount) || 0).toLocaleString('en-US');
+  }
+
+  function getPriceBounds(list) {
+    if (!list || !list.length) return { min: 1850, max: 485000 };
+    let min = Infinity, max = 0;
+    for (const w of list) {
+      const p = Number(w.price) || 0;
+      if (p < min) min = p;
+      if (p > max) max = p;
+    }
+    return { min: min === Infinity ? 1850 : min, max: max || 485000 };
   }
 
   function escapeHtml(s) {
@@ -161,7 +203,7 @@
 
   function parseRoute() {
     const h = (window.location.hash || '').replace(/^#\/?/, '').toLowerCase();
-    if (h === 'men' || h === 'women' || h === 'mockup') return h;
+    if (h === 'men' || h === 'women' || h === 'mockup' || h === 'admin') return h;
     return 'landing';
   }
 
@@ -179,12 +221,15 @@
     state.filters.metal = 'All';
     state.filters.search = '';
     state.filters.sort = 'price_asc';
-    state.filters.maxPrice = route === 'women' ? 300000 : 500000;
+    const maxFound = getPriceBounds(route === 'women' ? CAT.WOMENS_WATCHES : CAT.ALL_WATCHES).max;
+    state.filters.maxPrice = Math.max(route === 'women' ? 300000 : 500000, maxFound);
 
     if (route === 'mockup') {
+      const defaultMen = CAT.MENS_WATCHES[27] || CAT.MENS_WATCHES[0] || CAT.ALL_WATCHES[0];
+      const defaultWomen = CAT.WOMENS_WATCHES[6] || CAT.WOMENS_WATCHES[0] || CAT.ALL_WATCHES[0];
       const targetWatch = opts.watchId
         ? CAT.ALL_WATCHES.find(w => w.id === opts.watchId)
-        : (opts.gender === 'women' ? CAT.WOMENS_WATCHES[6] : opts.gender === 'men' ? CAT.MENS_WATCHES[27] : CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27]);
+        : (opts.gender === 'women' ? defaultWomen : opts.gender === 'men' ? defaultMen : CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || defaultMen);
 
       const prevWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId);
       if (targetWatch) {
@@ -193,6 +238,7 @@
         state.mockupListScope = targetWatch.gender;
         state.mockup.caseDiameter = targetWatch.caseDiameter;
         state.mockup.companionJewelry = false;
+        state.mockup.pointerLightX = 0;
         state.mockup.metalKey = 'keep';
         state.mockup.dialId = 'keep';
         state.mockup.bezelId = 'keep';
@@ -398,21 +444,109 @@
   }
 
   // =========================================================================
+  // ACTIVE LIVE HOROLOGY PULSE BAR (LIVE DHAKA & GENEVA CLOCKS + DEMAND TICKER)
+  // =========================================================================
+  function formatCityTime(timeZone) {
+    try {
+      return new Intl.DateTimeFormat('en-GB', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hour12: false
+      }).format(new Date());
+    } catch (_) {
+      return new Date().toTimeString().slice(0, 8);
+    }
+  }
+
+  function getPulseWatches() {
+    const custom = CAT.ALL_WATCHES.filter(w => w.isCustomAdmin);
+    const highDemand = CAT.ALL_WATCHES
+      .filter(w => !w.isCustomAdmin && w.photoUrl)
+      .sort((a, b) => b.demandScore - a.demandScore)
+      .slice(0, 10);
+    const list = [...custom, ...highDemand];
+    return list.length ? list : CAT.ALL_WATCHES.slice(0, 8);
+  }
+
+  function getPulseTickerText(w) {
+    if (!w) return '';
+    const tag = w.isCustomAdmin ? 'NEW ADMIN DROP' : `DEMAND ${w.demandScore}/100`;
+    return `${tag} • ${w.name} (${formatUSD(w.price)}, ${w.yoyTrend}) — Tap to Try on Hand →`;
+  }
+
+  function renderLivePulseBar() {
+    const pulseList = getPulseWatches();
+    const w = pulseList[state.pulseTickerIdx % pulseList.length] || CAT.ALL_WATCHES[0];
+    return `
+      <div class="live-pulse-bar" role="region" aria-label="Live Horology Pulse">
+        <div class="live-pulse-group">
+          <span><span class="live-dot"></span>DHAKA <strong id="liveClockDhaka" class="mono">${formatCityTime('Asia/Dhaka')}</strong></span>
+          <span>GENÈVE <strong id="liveClockGeneva" class="mono">${formatCityTime('Europe/Zurich')}</strong></span>
+        </div>
+        ${w ? `
+          <button id="livePulseTicker" class="live-ticker-btn" data-action="try-watch" data-id="${w.id}" title="Click to preview on Realistic Hand">
+            <span style="color:var(--accent);">✦ LIVE:</span>
+            <span id="livePulseText">${escapeHtml(getPulseTickerText(w))}</span>
+          </button>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function startLiveClocksAndPulse() {
+    if (liveClockTimer) return;
+    let tickCount = 0;
+    liveClockTimer = setInterval(() => {
+      tickCount += 1;
+      const dhaka = formatCityTime('Asia/Dhaka');
+      const geneva = formatCityTime('Europe/Zurich');
+
+      const dEl = document.getElementById('liveClockDhaka');
+      if (dEl) dEl.textContent = dhaka;
+      const gEl = document.getElementById('liveClockGeneva');
+      if (gEl) gEl.textContent = geneva;
+      const lEl = document.getElementById('landingClockBadge');
+      if (lEl) lEl.textContent = `DHK ${dhaka} • GVA ${geneva}`;
+
+      if (tickCount % 5 === 0) {
+        const pulseList = getPulseWatches();
+        if (pulseList.length) {
+          state.pulseTickerIdx = (state.pulseTickerIdx + 1) % pulseList.length;
+          const w = pulseList[state.pulseTickerIdx];
+          const tickerBtn = document.getElementById('livePulseTicker');
+          const tickerTxt = document.getElementById('livePulseText');
+          if (tickerBtn && w) tickerBtn.dataset.id = w.id;
+          if (tickerTxt && w) tickerTxt.textContent = getPulseTickerText(w);
+        }
+      }
+    }, 1000);
+  }
+
+  // =========================================================================
   // SHARED STICKY BOUTIQUE HEADER (CENTER ICON = MOCKUP ON EVERY PAGE)
   // =========================================================================
   function renderSharedHeader() {
     const isWomen = state.route === 'women';
     const isMen = state.route === 'men';
     const isMockup = state.route === 'mockup';
+    const isAdmin = state.route === 'admin';
     const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
     const wishCount = state.wishlist.length;
 
     return `
+      ${renderLivePulseBar()}
       <header class="boutique-header">
         <div class="header-left">
           <button id="headerBrandBtn" class="header-brand" data-action="go-landing" title="Back to Split Landing">
-            <span class="wm">${t('maison')}</span>
-            <span class="sm">${t('submark')}</span>
+            <span class="header-brand-row">
+              ${renderBrandLogo(34)}
+              <span class="header-brand-text">
+                <span class="wm">${escapeHtml(t('maison'))}</span>
+                <span class="sm">${escapeHtml(t('submark'))}</span>
+              </span>
+            </span>
           </button>
           <nav class="world-switcher" aria-label="Switch Men or Women Collection">
             <button id="switchWomenTab" class="world-tab ${isWomen ? 'active' : ''}" data-action="go-women">${t('switchWomen')}</button>
@@ -430,6 +564,9 @@
         </button>
 
         <div class="header-right">
+          <button id="headerAdminBtn" class="nav-icon-btn admin-trigger ${isAdmin ? 'active' : ''}" data-action="go-admin" title="Open Auto-Scan Admin Panel">
+            ✦ <span>${t('adminStudio')}</span>
+          </button>
           <button id="headerAiBtn" class="nav-icon-btn ai-trigger" data-action="open-ai">
             ${sparkleIconSvg(14)} <span>${t('aiConcierge')}</span>
           </button>
@@ -447,15 +584,39 @@
     `;
   }
 
+  function getLandingSignatureWatches() {
+    const customUploads = CAT.ALL_WATCHES.filter(w => w.isCustomAdmin);
+    const signatureIds = ['m28', 'w01', 'm25', 'w07', 'm31', 'w08', 'm30', 'w12', 'm33', 'w13', 'm36', 'w15'];
+    const baseSigs = signatureIds
+      .map(id => CAT.ALL_WATCHES.find(w => w.id === id))
+      .filter(Boolean);
+    const seen = new Set();
+    const merged = [];
+    for (const w of [...customUploads, ...baseSigs]) {
+      if (!seen.has(w.id)) {
+        seen.add(w.id);
+        merged.push(w);
+      }
+    }
+    return merged.slice(0, 12);
+  }
+
   // =========================================================================
-  // VIEW 1: DUAL-PAGE LANDING (PAGE 1: SPLIT SCREEN  |  PAGE 2: MAISON DETAILS & STYLISH GALLERY)
+  // VIEW 1: DUAL-PAGE LANDING (PAGE 1: SPLIT SCREEN  |  PAGE 2: SEEN DETAILS & STYLISH GALLERY)
   // =========================================================================
   function renderLanding() {
     const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
     const bn = state.lang === 'bn';
+    const b = getBrand();
 
-    const signatureIds = ['m28', 'w01', 'm25', 'w07', 'm31', 'w08', 'm30', 'w12', 'm33', 'w13', 'm36', 'w15'];
-    const allSigs = signatureIds.map(id => CAT.ALL_WATCHES.find(w => w.id === id)).filter(Boolean);
+    const menBounds = getPriceBounds(CAT.MENS_WATCHES);
+    const womenBounds = getPriceBounds(CAT.WOMENS_WATCHES);
+    const allBounds = getPriceBounds(CAT.ALL_WATCHES);
+    const realPhotoTotal = CAT.ALL_WATCHES.filter(w => !!w.photoUrl).length;
+
+    const allSigs = getLandingSignatureWatches();
+    const menSigCount = allSigs.filter(w => w.gender === 'men').length;
+    const womenSigCount = allSigs.filter(w => w.gender === 'women').length;
     const visibleSigs = state.landingGalleryFilter === 'all'
       ? allSigs
       : allSigs.filter(w => w.gender === state.landingGalleryFilter);
@@ -465,10 +626,21 @@
       <main class="landing-view" id="landingView">
         <header class="landing-topbar">
           <div class="brand-crest">
-            <span class="wordmark">${t('maison')}</span>
-            <span class="submark">${t('submark')}</span>
+            <div class="brand-crest-row">
+              ${renderBrandLogo(42)}
+              <div class="brand-crest-text">
+                <span class="wordmark">${escapeHtml(b.brandName)}</span>
+                <span class="submark">${escapeHtml(b.submark)}</span>
+              </div>
+            </div>
           </div>
           <div class="landing-actions">
+            <span class="glass-pill-btn mono" style="cursor:default;pointer-events:none;font-size:0.66rem;letter-spacing:0.08em;">
+              <span class="live-dot"></span><span id="landingClockBadge">DHK ${formatCityTime('Asia/Dhaka')} • GVA ${formatCityTime('Europe/Zurich')}</span>
+            </span>
+            <button id="landingAdminBtn" class="glass-pill-btn" data-action="go-admin" style="border-color:rgba(227,194,125,0.65);color:#f0d28c;">
+              ✦ <span>${t('adminStudio')}</span>
+            </button>
             <button id="landingAiBtn" class="glass-pill-btn" data-action="open-ai">
               ${sparkleIconSvg(14)} <span>${t('aiConcierge')}</span>
             </button>
@@ -489,8 +661,8 @@
             <h1 class="split-title">${t('womenTitle')}</h1>
             <p class="split-subtitle">${t('womenSub')}</p>
             <div class="split-metrics">
-              <div><span class="metric-val">15</span><span class="metric-lbl">Timepieces</span></div>
-              <div><span class="metric-val">$2,200 – $295,000</span><span class="metric-lbl">USD Range</span></div>
+              <div><span class="metric-val">${CAT.WOMENS_WATCHES.length}</span><span class="metric-lbl">Timepieces</span></div>
+              <div><span class="metric-val">${formatUSD(womenBounds.min)} – ${formatUSD(womenBounds.max)}</span><span class="metric-lbl">USD Range</span></div>
             </div>
             <span class="split-cta"><span>${t('womenCta')}</span><span>→</span></span>
           </div>
@@ -504,8 +676,8 @@
             <h2 class="split-title">${t('menTitle')}</h2>
             <p class="split-subtitle">${t('menSub')}</p>
             <div class="split-metrics">
-              <div><span class="metric-val">36</span><span class="metric-lbl">Timepieces</span></div>
-              <div><span class="metric-val">$1,850 – $485,000</span><span class="metric-lbl">USD Range</span></div>
+              <div><span class="metric-val">${CAT.MENS_WATCHES.length}</span><span class="metric-lbl">Timepieces</span></div>
+              <div><span class="metric-val">${formatUSD(menBounds.min)} – ${formatUSD(menBounds.max)}</span><span class="metric-lbl">USD Range</span></div>
             </div>
             <span class="split-cta"><span>${t('menCta')}</span><span>→</span></span>
           </div>
@@ -520,49 +692,50 @@
           <span class="medallion-label">${t('centerMockupTitle')} • ${t('centerMockupSub')}</span>
         </div>
 
-        <!-- SCROLL DOWN CUE TO LANDING PAGE 2 (MAISON DETAILS & STYLISH GALLERY) -->
+        <!-- SCROLL DOWN CUE TO LANDING PAGE 2 (BRAND DETAILS & STYLISH GALLERY) -->
         <button id="landingScrollCueBtn" class="landing-scroll-cue" data-action="scroll-landing-details">
-          <span>${bn ? 'নিচে বিস্তারিত ও ঘড়ির গ্যালারি দেখুন' : 'Explore Maison Details & Watch Gallery'}</span>
+          <span>${bn ? `নিচে ${b.brandName} ও ঘড়ির গ্যালারি দেখুন` : `Explore ${b.brandName} & Watch Gallery`}</span>
           <span>↓</span>
         </button>
       </main>
 
-      <!-- LANDING PAGE 2: MAISON DETAILS, MACRO PHOTO GALLERY & STYLISH SIGNATURE SHOWCASE -->
+      <!-- LANDING PAGE 2: SEEN HOROLOGY DETAILS, MACRO PHOTO GALLERY & STYLISH SIGNATURE SHOWCASE -->
       <div id="landingDetailsPage" class="landing-details-page">
-        <!-- PART 2A: MAISON HERITAGE & HOROLOGY DETAILS -->
+        <!-- PART 2A: PERSONAL BRAND HERITAGE & HOROLOGY DETAILS -->
         <section class="landing-section-wrap scroll-reveal">
           <div class="maison-details-grid">
             <div>
-              <div class="hero-kicker">${bn ? 'মেইসন ভ্যালেনকোর • জেনেভা ১৮৮৪' : 'THE HOUSE OF VALENCOUR • GENÈVE 1884'}</div>
-              <h2 class="maison-details-title">${bn ? 'দুটি অভিজাত দুনিয়া, এক সুইস হরোলজি মাস্টারপিস' : 'Two Distinct Worlds. One Geneva Horological Legacy.'}</h2>
+              <div class="hero-kicker">${bn ? `${escapeHtml(b.brandName)} • ফাউন্ডার: ${escapeHtml(b.founder)}` : `${escapeHtml(b.brandName)} • FOUNDED BY ${escapeHtml(b.founder).toUpperCase()}`}</div>
+              <h2 class="maison-details-title">${bn ? `${escapeHtml(b.founder)}-এর দুটি অভিজাত ঘড়ির দুনিয়া` : 'Two Distinct Worlds. One Bespoke Horology Vision.'}</h2>
               <p class="maison-details-copy">
                 ${bn
-                  ? '১৮৮৪ সাল থেকে জেনেভায় হাতে তৈরি প্রতিটি মেইসন ভ্যালেনকোর ঘড়ি সময় ও আভিজাত্যের প্রতীক। বাম গ্যালারিতে নারীদের জন্য রয়েছে ১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল এবং ভিভিএস১ ডায়মন্ড খচিত ১৫টি হাই-জুয়েলারি ঘড়ি; আর ডান গ্যালারিতে পুরুষদের জন্য রয়েছে ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল স্পোর্টস ও বিরল ফ্লাইং ট্যুরবিলনসহ ৩৬টি লাক্সারি ঘড়ি। সাথে থাকছে রিয়েল মানুষের হাতে ট্রানজিশনাল মকআপ এবং বাংলা-ইংরেজি AI ডিমান্ড কনসিয়ার্জ।'
-                  : 'Crafted in Geneva since 1884, Maison Valencour unites luminous Haute Joaillerie for Women with architectural Haute Horlogerie for Men. Every timepiece is priced transparently in USD ($), tracked with live collector demand analytics, and available for immediate photorealistic wrist fitting in our Transitional Mockup Atelier.'}
+                  ? `${escapeHtml(b.founder)}-এর নিজস্ব লাক্সারি ঘড়ির ব্র্যান্ড ${escapeHtml(b.brandName)}-এ স্বাগতম। বাম গ্যালারিতে নারীদের জন্য রয়েছে ১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল ও ভিভিএস১ ডায়মন্ড খচিত ${CAT.WOMENS_WATCHES.length}টি হাই-জুয়েলারি ঘড়ি; আর ডান গ্যালারিতে পুরুষদের জন্য রয়েছে ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল স্পোর্টস ও ফ্লাইং ট্যুরবিলনসহ ${CAT.MENS_WATCHES.length}টি লাক্সারি ঘড়ি। সাথে থাকছে রিয়েল মানুষের হাতে ট্রানজিশনাল মকআপ, AI অটো-স্ক্যান অ্যাডমিন প্যানেল এবং বাংলা-ইংরেজি ডিমান্ড কনসিয়ার্জ।`
+                  : `Curated under the signature crest of ${escapeHtml(b.founder)}, ${escapeHtml(b.brandName)} unites luminous Haute Joaillerie for Women with architectural Haute Horlogerie for Men. Every piece is priced transparently in USD ($), tracked with live collector demand, fitted live on photorealistic hands, and expandable anytime via our AI Auto-Scan Admin Studio.`}
               </p>
               <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'রিয়েল হাতে ট্রানজিশন মকআপ দেখুন' : 'Launch Real-Hand Mockup'}</button>
-                <button class="btn-secondary" data-action="go-men">${bn ? 'ছেলেদের ৩৬টি ঘড়ি' : 'Men’s Collection (36)'}</button>
-                <button class="btn-secondary" data-action="go-women">${bn ? 'মেয়েদের ১৫টি ঘড়ি' : 'Women’s Collection (15)'}</button>
+                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'রিয়েল হাতে ট্রানজিশন মকআপ' : 'Launch Real-Hand Mockup'}</button>
+                <button class="btn-secondary" data-action="go-admin" style="border-color:var(--accent);color:var(--accent);">✦ ${bn ? 'অ্যাডমিন অটো-স্ক্যান প্যানেল' : 'Admin Auto-Scan Panel'}</button>
+                <button class="btn-secondary" data-action="go-men">${t('switchMen')}</button>
+                <button class="btn-secondary" data-action="go-women">${t('switchWomen')}</button>
               </div>
             </div>
 
             <div class="maison-stats-grid">
               <div class="maison-stat-box">
-                <span class="stat-num">1884</span>
-                <span class="stat-lbl">${bn ? 'জেনেভা ঐতিহ্য' : 'Founded in Genève'}</span>
-              </div>
-              <div class="maison-stat-box">
-                <span class="stat-num">51</span>
+                <span class="stat-num">${CAT.ALL_WATCHES.length}</span>
                 <span class="stat-lbl">${bn ? 'এক্সক্লুসিভ লাক্সারি ঘড়ি' : 'Curated Luxury Pieces'}</span>
               </div>
               <div class="maison-stat-box">
-                <span class="stat-num">$1.8k–$485k</span>
+                <span class="stat-num">${realPhotoTotal}</span>
+                <span class="stat-lbl">${bn ? 'রিয়েল স্টুডিও ফটো ঘড়ি' : 'Real Studio Photo Watches'}</span>
+              </div>
+              <div class="maison-stat-box">
+                <span class="stat-num">$${Math.round(allBounds.min / 100) / 10}k–$${Math.round(allBounds.max / 1000)}k</span>
                 <span class="stat-lbl">${bn ? 'ডলারে প্রাইস রেঞ্জ' : 'Full USD Spectrum'}</span>
               </div>
               <div class="maison-stat-box">
-                <span class="stat-num">+34%</span>
-                <span class="stat-lbl">${bn ? 'সর্বোচ্চ বার্ষিক ভ্যালু গ্রোথ' : 'Peak Collector Appreciation'}</span>
+                <span class="stat-num">100%</span>
+                <span class="stat-lbl">${bn ? 'অটো-স্ক্যান ও রিয়েল হ্যান্ড ফিট' : 'Auto-Scan & Real-Hand Fit'}</span>
               </div>
             </div>
           </div>
@@ -572,7 +745,7 @@
         <section class="landing-section-wrap scroll-reveal">
           <div class="signature-header-row">
             <div>
-              <div class="hero-kicker">${bn ? 'স্টুডিও ফটোগ্রাফি গ্যালারি' : 'ATELIER MACRO PHOTOGRAPHY'}</div>
+              <div class="hero-kicker">${bn ? 'স্টুডিও ফটোগ্রাফি গ্যালারি' : `${escapeHtml(b.dialWordmark)} ATELIER MACRO PHOTOGRAPHY`}</div>
               <h2 class="maison-details-title" style="margin:6px 0 0;">${bn ? 'লাক্সারি ঘড়ির ক্লোজ-আপ ক্রাফটসম্যানশিপ' : 'Studio Photography & Micro-Engineering'}</h2>
             </div>
             <button class="btn-secondary" data-action="open-mockup">${bn ? 'হাতে পরে দেখুন →' : 'Try Any Watch on Real Hand →'}</button>
@@ -635,17 +808,17 @@
           </div>
         </section>
 
-        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY (12 REAL-PHOTO MASTERPIECES) -->
+        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY (REAL-PHOTO & ADMIN-UPLOADED MASTERPIECES) -->
         <section class="landing-section-wrap scroll-reveal">
           <div class="signature-header-row">
             <div>
-              <div class="hero-kicker">${bn ? 'সিগনেচার কালেকশন শোকেস' : 'CURATED SIGNATURE MASTERPIECES'}</div>
+              <div class="hero-kicker">${bn ? 'সিগনেচার কালেকশন শোকেস' : `${escapeHtml(b.brandName)} SIGNATURE MASTERPIECES`}</div>
               <h2 class="maison-details-title" style="margin:6px 0 0;">${bn ? 'সবচেয়ে জনপ্রিয় ও হাই-ডিমান্ড লাক্সারি ঘড়ি' : 'Iconic Men’s & Women’s Editions in USD'}</h2>
             </div>
             <div class="world-switcher">
-              <button class="world-tab ${state.landingGalleryFilter === 'all' ? 'active' : ''}" data-action="landing-sig-filter" data-val="all">${bn ? 'সব (১২)' : 'All (12)'}</button>
-              <button class="world-tab ${state.landingGalleryFilter === 'men' ? 'active' : ''}" data-action="landing-sig-filter" data-val="men">${bn ? 'ছেলেদের (৬)' : 'Pour Lui (6)'}</button>
-              <button class="world-tab ${state.landingGalleryFilter === 'women' ? 'active' : ''}" data-action="landing-sig-filter" data-val="women">${bn ? 'মেয়েদের (৬)' : 'Pour Elle (6)'}</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'all' ? 'active' : ''}" data-action="landing-sig-filter" data-val="all">${bn ? `সব (${allSigs.length})` : `All (${allSigs.length})`}</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'men' ? 'active' : ''}" data-action="landing-sig-filter" data-val="men">${bn ? `ছেলেদের (${menSigCount})` : `Pour Lui (${menSigCount})`}</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'women' ? 'active' : ''}" data-action="landing-sig-filter" data-val="women">${bn ? `মেয়েদের (${womenSigCount})` : `Pour Elle (${womenSigCount})`}</button>
             </div>
           </div>
 
@@ -677,22 +850,25 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:34px;">
-            <button class="btn-primary" data-action="go-men">${bn ? 'ছেলেদের সম্পূর্ণ ৩৬টি ঘড়ি দেখুন →' : 'View All 36 Men’s Watches →'}</button>
-            <button class="btn-secondary" data-action="go-women">${bn ? 'মেয়েদের সম্পূর্ণ ১৫টি ঘড়ি দেখুন →' : 'View All 15 Women’s Watches →'}</button>
+            <button class="btn-primary" data-action="go-men">${bn ? `ছেলেদের সম্পূর্ণ ${CAT.MENS_WATCHES.length}টি ঘড়ি দেখুন →` : `View All ${CAT.MENS_WATCHES.length} Men’s Watches →`}</button>
+            <button class="btn-secondary" data-action="go-women">${bn ? `মেয়েদের সম্পূর্ণ ${CAT.WOMENS_WATCHES.length}টি ঘড়ি দেখুন →` : `View All ${CAT.WOMENS_WATCHES.length} Women’s Watches →`}</button>
           </div>
         </section>
 
-        <!-- PART 2D: REAL-HAND MOCKUP & LIVE AI WATCH CONCIERGE SPOTLIGHT -->
+        <!-- PART 2D: REAL-HAND MOCKUP, ADMIN AUTO-SCAN & LIVE AI WATCH CONCIERGE SPOTLIGHT -->
         <section class="landing-section-wrap scroll-reveal" style="padding-bottom:76px;">
           <div class="experience-duo-grid">
             <div class="experience-box">
               <div>
-                <div class="hero-kicker">${bn ? 'রিয়েল হ্যান্ড ট্রানজিশন স্টুডিও' : 'PHOTOREALISTIC WRIST ATELIER'}</div>
-                <h3 class="serif" style="font-size:1.85rem;margin:6px 0 8px;line-height:1.12;">${bn ? 'বডি কালার ও অটো ট্রানজিশনাল হ্যান্ড মকআপ' : 'Live Transitional Fitting on Real Hands'}</h3>
-                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 16px;">${bn ? 'যেকোনো বডি কালারে (Porcelain থেকে Ebony) আসল মানুষের হাতে ঘড়িগুলো অটোমেটিক ট্রানজিশন হয়ে বসতে দেখুন এবং নিচের সম্পূর্ণ লিস্ট থেকে ঘড়ি বেছে নিন।' : 'Preview any of our 51 watches landing seamlessly onto real studio-lit Men’s & Women’s hands with live skin-tone calibration and bespoke watch customization.'}</p>
+                <div class="hero-kicker">${bn ? 'রিয়েল হ্যান্ড মকআপ ও অটো-স্ক্যান অ্যাডমিন' : 'REAL-HAND MOCKUP & AUTO-SCAN ADMIN'}</div>
+                <h3 class="serif" style="font-size:1.85rem;margin:6px 0 8px;line-height:1.12;">${bn ? 'হাতে অটো ট্রানজিশন + যেকোনো ঘড়ি আপলোড করুন' : 'Live Transitional Fitting & Instant Photo Scanner'}</h3>
+                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 16px;">${bn ? 'যেকোনো বডি কালারে আসল ছেলে ও মেয়ের হাতে ঘড়িগুলো অটোমেটিক বসতে দেখুন — অথবা অ্যাডমিন প্যানেলে নতুন ঘড়ির ছবি দিয়ে অটো-স্ক্যান করে সরাসরি শপে যোগ করুন।' : `Preview all ${CAT.ALL_WATCHES.length} watches landing seamlessly onto real Men’s & Women’s hands — or open your Founder Admin Studio to auto-scan and publish new watch photos in seconds.`}</p>
               </div>
               <img class="experience-thumb" src="./images/men-wrist-tan.jpg" alt="Photorealistic Human Wrist Studio" />
-              <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'মকআপ স্টুডিও চালু করুন →' : 'Open Realistic Wrist Mockup →'}</button>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'মকআপ স্টুডিও চালু করুন →' : 'Open Realistic Wrist Mockup →'}</button>
+                <button class="btn-secondary" data-action="go-admin">✦ ${bn ? 'অ্যাডমিন প্যানেল' : 'Open Admin Panel'}</button>
+              </div>
             </div>
 
             <div class="experience-box">
@@ -723,7 +899,7 @@
   }
 
   // =========================================================================
-  // VIEW 2 & 3: MEN'S (36) OR WOMEN'S (15) DEDICATED BOUTIQUE PAGE
+  // VIEW 2 & 3: MEN'S OR WOMEN'S DEDICATED BOUTIQUE PAGE
   // =========================================================================
   function getFilteredWatches(baseList) {
     const q = state.filters.search.trim().toLowerCase();
@@ -749,7 +925,7 @@
     const filtered = getFilteredWatches(fullList);
     const categories = ['All', ...Array.from(new Set(fullList.map(w => w.category)))];
     const heroImg = isWomen ? './images/women-editorial.jpg' : './images/men-editorial.jpg';
-    const maxCap = isWomen ? 300000 : 500000;
+    const maxCap = Math.max(isWomen ? 300000 : 500000, getPriceBounds(fullList).max);
 
     return `
       ${renderSharedHeader()}
@@ -771,7 +947,7 @@
             <div class="hero-editorial-caption">
               <div>
                 <div class="cap-title">${isWomen ? 'Realistic Women’s Wrist Try-On' : 'Realistic Men’s Wrist Try-On'}</div>
-                <div class="cap-sub">${isWomen ? 'Watch all 15 pieces transition automatically onto a real wrist' : 'Watch all 36 pieces transition automatically onto a real wrist'}</div>
+                <div class="cap-sub">Watch all ${fullList.length} pieces transition automatically onto a real ${isWomen ? 'woman’s' : 'man’s'} wrist</div>
               </div>
               <button class="btn-primary" data-action="open-mockup">${t('tryOnWrist')}</button>
             </div>
@@ -940,7 +1116,7 @@
   function updateMockupCustomizerPanel() {
     const panel = document.getElementById('mockupCustomizerCard');
     if (!panel) return;
-    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27];
+    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27] || CAT.ALL_WATCHES[0];
     const customWatch = WRIST.buildCustomizedWatch(baseWatch, state.mockup);
     const prevScroll = panel.querySelector('.studio-scroll')?.scrollTop || 0;
     panel.innerHTML = renderMockupCustomizerInner(baseWatch, customWatch);
@@ -962,7 +1138,7 @@
       : (state.route === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
     const filteredList = getFilteredWatches(scopeFull);
     const categories = ['All', ...Array.from(new Set(scopeFull.map(w => w.category)))];
-    const maxCap = (!isMock && state.route === 'women') ? 300000 : 500000;
+    const maxCap = Math.max((!isMock && state.route === 'women') ? 300000 : 500000, getPriceBounds(scopeFull).max);
     const labelName = isMock
       ? (state.mockupListScope === 'all' ? 'All' : (state.mockupListScope === 'women' ? 'Women’s' : 'Men’s'))
       : (state.route === 'women' ? 'Women’s' : 'Men’s');
@@ -995,11 +1171,12 @@
   }
 
   function renderMockupPage() {
-    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27];
+    const baseWatch = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId) || CAT.MENS_WATCHES[27] || CAT.ALL_WATCHES[0];
     const customWatch = WRIST.buildCustomizedWatch(baseWatch, state.mockup);
     const m = state.mockup;
     const isMen = m.gender === 'men';
     const bn = state.lang === 'bn';
+    const tickOn = Boolean(ADMIN_ENG && ADMIN_ENG.tickAudio && ADMIN_ENG.tickAudio.enabled);
 
     const scopeFull = state.mockupListScope === 'women'
       ? CAT.WOMENS_WATCHES
@@ -1008,6 +1185,7 @@
         : CAT.MENS_WATCHES;
     const filteredList = getFilteredWatches(scopeFull);
     const categories = ['All', ...Array.from(new Set(scopeFull.map(w => w.category)))];
+    const maxCap = Math.max(500000, getPriceBounds(scopeFull).max);
 
     return `
       ${renderSharedHeader()}
@@ -1020,10 +1198,10 @@
             <div class="wrist-cinema-topbar">
               <div class="cinema-pill-group">
                 <button id="mockupMenWristBtn" class="cinema-btn ${isMen ? 'active' : ''}" data-action="mockup-gender" data-val="men">
-                  ${bn ? 'ছেলেদের রিয়েল হাত (৩৬)' : 'Men’s Real Wrist (36)'}
+                  ${bn ? `ছেলেদের রিয়েল হাত (${CAT.MENS_WATCHES.length})` : `Men’s Real Wrist (${CAT.MENS_WATCHES.length})`}
                 </button>
                 <button id="mockupWomenWristBtn" class="cinema-btn ${!isMen ? 'active' : ''}" data-action="mockup-gender" data-val="women">
-                  ${bn ? 'মেয়েদের রিয়েল হাত (১৫)' : 'Women’s Real Wrist (15)'}
+                  ${bn ? `মেয়েদের রিয়েল হাত (${CAT.WOMENS_WATCHES.length})` : `Women’s Real Wrist (${CAT.WOMENS_WATCHES.length})`}
                 </button>
               </div>
 
@@ -1033,12 +1211,15 @@
                   ${state.autoPlay ? (bn ? '⏸ অটো ট্রানজিশন: চালু' : '⏸ Auto Transition: ON') : (bn ? '▶ অটো ট্রানজিশন শুরু' : '▶ Auto Transition')}
                 </button>
                 <button id="nextWatchBtn" class="cinema-btn" data-action="mockup-step" data-val="1" title="Next Watch">${bn ? 'পরের' : 'Next'} ›</button>
+                <button id="tickAudioBtn" class="cinema-btn ${tickOn ? 'active' : ''}" data-action="toggle-tick-audio" title="Toggle Live 4Hz Swiss Mechanical Escapement Tick">
+                  ${tickOn ? '🔊 Beat ON' : '🔇 Swiss Beat'}
+                </button>
                 <button id="downloadWristBtn" class="cinema-btn" data-action="mockup-download" title="Download PNG">↓ PNG</button>
               </div>
             </div>
 
             <div class="wrist-stage-viewport">
-              <canvas id="wristMockupCanvas" width="1120" height="630"></canvas>
+              <canvas id="wristMockupCanvas" width="1120" height="630" title="Move pointer across wrist for live sapphire & bezel reflection"></canvas>
               <div class="auto-progress-track">
                 <div id="autoProgressFill" class="auto-progress-fill"></div>
               </div>
@@ -1073,14 +1254,14 @@
             <h2>${bn ? 'যেকোনো ঘড়িতে ক্লিক করলেই ট্রানজিশন হয়ে হাতে বসে যাবে' : 'Select Any Watch to Transition Onto the Real Hand'}</h2>
           </div>
           <div class="world-switcher">
-            <button class="world-tab ${state.mockupListScope === 'men' ? 'active' : ''}" data-action="mockup-scope" data-val="men">${bn ? 'ছেলেদের (৩৬)' : 'Men’s (36)'}</button>
-            <button class="world-tab ${state.mockupListScope === 'women' ? 'active' : ''}" data-action="mockup-scope" data-val="women">${bn ? 'মেয়েদের (১৫)' : 'Women’s (15)'}</button>
-            <button class="world-tab ${state.mockupListScope === 'all' ? 'active' : ''}" data-action="mockup-scope" data-val="all">${bn ? 'সব ঘড়ি (৫১)' : 'All (51)'}</button>
+            <button class="world-tab ${state.mockupListScope === 'men' ? 'active' : ''}" data-action="mockup-scope" data-val="men">${bn ? `ছেলেদের (${CAT.MENS_WATCHES.length})` : `Men’s (${CAT.MENS_WATCHES.length})`}</button>
+            <button class="world-tab ${state.mockupListScope === 'women' ? 'active' : ''}" data-action="mockup-scope" data-val="women">${bn ? `মেয়েদের (${CAT.WOMENS_WATCHES.length})` : `Women’s (${CAT.WOMENS_WATCHES.length})`}</button>
+            <button class="world-tab ${state.mockupListScope === 'all' ? 'active' : ''}" data-action="mockup-scope" data-val="all">${bn ? `সব ঘড়ি (${CAT.ALL_WATCHES.length})` : `All (${CAT.ALL_WATCHES.length})`}</button>
           </div>
         </div>
 
         <div id="catalogToolbarSlot">
-          ${renderFilterBar(categories, filteredList.length, scopeFull.length, 500000, state.mockupListScope === 'all' ? 'All' : (state.mockupListScope === 'women' ? 'Women’s' : 'Men’s'))}
+          ${renderFilterBar(categories, filteredList.length, scopeFull.length, maxCap, state.mockupListScope === 'all' ? 'All' : (state.mockupListScope === 'women' ? 'Women’s' : 'Men’s'))}
         </div>
 
         <div class="watch-grid" id="mockupWatchGrid">
@@ -1180,19 +1361,29 @@
   }
 
   function renderFooter() {
+    const b = getBrand();
     return `
       <footer class="boutique-footer">
         <div class="footer-inner">
           <div>
-            <div class="serif" style="font-size:1.4rem;color:var(--ink);letter-spacing:0.18em;margin-bottom:8px;">MAISON VALENCOUR</div>
-            <p style="margin:0 0 14px;">Rue du Rhône 42, 1204 Genève, Switzerland. Every timepiece is priced in USD ($) with Geneva Seal provenance certification and insured armored delivery.</p>
-            <button class="btn-secondary" data-action="open-salon">Book Private Salon Viewing</button>
+            <div class="header-brand-row" style="margin-bottom:10px;">
+              ${renderBrandLogo(36)}
+              <div class="header-brand-text">
+                <div class="serif" style="font-size:1.35rem;color:var(--ink);letter-spacing:0.18em;line-height:1;">${escapeHtml(b.brandName)}</div>
+                <span style="font-size:0.62rem;letter-spacing:0.2em;color:var(--accent);text-transform:uppercase;margin-top:3px;">${escapeHtml(b.submark)}</span>
+              </div>
+            </div>
+            <p style="margin:0 0 14px;">Founded by <strong>${escapeHtml(b.founder)}</strong> (${escapeHtml(b.email)}). Dhaka Gulshan VIP Lounge & Geneva Atelier. Every timepiece is priced in USD ($) with provenance certificate & insured courier.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+              <button class="btn-secondary" data-action="open-salon">Book Private Salon</button>
+              <button class="btn-secondary" style="border-color:var(--accent);color:var(--accent);" data-action="go-admin">✦ Admin Auto-Scan Studio</button>
+            </div>
           </div>
           <div>
             <strong style="color:var(--ink);letter-spacing:0.14em;text-transform:uppercase;font-size:0.72rem;">Collections</strong>
             <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
-              <button class="btn-secondary" style="justify-content:flex-start;" data-action="go-women">Pour Elle — Women’s Collection (15)</button>
-              <button class="btn-secondary" style="justify-content:flex-start;" data-action="go-men">Pour Lui — Men’s Collection (36)</button>
+              <button class="btn-secondary" style="justify-content:flex-start;" data-action="go-women">Pour Elle — Women’s Collection (${CAT.WOMENS_WATCHES.length})</button>
+              <button class="btn-secondary" style="justify-content:flex-start;" data-action="go-men">Pour Lui — Men’s Collection (${CAT.MENS_WATCHES.length})</button>
               <button class="btn-secondary" style="justify-content:flex-start;" data-action="open-mockup">Realistic Wrist Mockup & Full List</button>
             </div>
           </div>
@@ -1290,11 +1481,12 @@
     if (state.route === 'men' || state.route === 'women') state.aiPrefs.gender = state.route;
 
     if (state.aiHistory.length === 0) {
+      const b = getBrand();
       state.aiHistory.push({
         role: 'bot',
         text: state.lang === 'bn'
-          ? 'স্বাগতম Maison Valencour AI Concierge-এ। আপনার বাজেট ($), স্টাইল, বডি কালার বা কোন ঘড়ির মার্কেট ডিমান্ড সবচেয়ে বেশি জানতে লিখুন — আমি সেরা ঘড়ির কার্ড খুঁজে দেব এবং এক ক্লিকে রিয়েলিস্টিক হাতে বসিয়ে দেখাব!'
-          : 'Welcome to the Maison Valencour AI Watch Concierge. Tell me your USD budget, occasion, body tone, or demand goals (English or বাংলা) — tap any recommended watch card to land it directly on the realistic wrist!'
+          ? `স্বাগতম ${b.brandName} AI Concierge-এ। আপনার বাজেট ($), স্টাইল, বডি কালার বা কোন ঘড়ির মার্কেট ডিমান্ড সবচেয়ে বেশি জানতে লিখুন — আমি সেরা ঘড়ির কার্ড খুঁজে দেব এবং এক ক্লিকে রিয়েলিস্টিক হাতে বসিয়ে দেখাব!`
+          : `Welcome to the ${b.brandName} AI Watch Concierge (by ${b.founder}). Tell me your USD budget, occasion, body tone, or demand goals (English or বাংলা) — tap any recommended watch card to land it directly on the realistic wrist!`
       });
     }
     renderAiDrawer();
@@ -1350,7 +1542,7 @@
     document.getElementById('aiDrawerContent').innerHTML = `
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 style="display:flex;align-items:center;gap:8px;">${sparkleIconSvg(18)} AI Watch & Demand Concierge</h2>
+          <h2 style="display:flex;align-items:center;gap:8px;">${sparkleIconSvg(18)} ${escapeHtml(getBrand().dialWordmark)} AI Watch & Demand Concierge</h2>
           <p>Collects preferences & searches USD demand rankings via <code class="mono">POST /api/ai/watch-search</code></p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
@@ -1363,9 +1555,9 @@
 
       <div class="ai-pref-strip">
         <select id="aiPrefGender" class="luxury-select">
-          <option value="any" ${p.gender === 'any' ? 'selected' : ''}>Collection: Men & Women</option>
-          <option value="men" ${p.gender === 'men' ? 'selected' : ''}>Men’s Watches (36)</option>
-          <option value="women" ${p.gender === 'women' ? 'selected' : ''}>Women’s Watches (15)</option>
+          <option value="any" ${p.gender === 'any' ? 'selected' : ''}>Collection: Men & Women (${CAT.ALL_WATCHES.length})</option>
+          <option value="men" ${p.gender === 'men' ? 'selected' : ''}>Men’s Watches (${CAT.MENS_WATCHES.length})</option>
+          <option value="women" ${p.gender === 'women' ? 'selected' : ''}>Women’s Watches (${CAT.WOMENS_WATCHES.length})</option>
         </select>
         <select id="aiPrefBudget" class="luxury-select">
           <option value="any" ${p.budget === 'any' ? 'selected' : ''}>Budget: All Prices ($)</option>
@@ -1486,14 +1678,16 @@
   }
 
   // =========================================================================
-  // WATCH DOSSIER, COMPARATOR, BAG & SALON MODALS
+  // WATCH DOSSIER (WITH LIVE BESPOKE CASEBACK ENGRAVING STUDIO), COMPARATOR, BAG & SALON
   // =========================================================================
   function openDossier(watchId, showLiveCanvas = false) {
     const w = CAT.ALL_WATCHES.find(x => x.id === watchId);
     if (!w) return;
+    if (state.dossierWatchId !== w.id) state.dossierEngraving = '';
     state.dossierWatchId = w.id;
     state.dossierShowLiveCanvas = showLiveCanvas || !w.photoUrl;
     const usePhoto = Boolean(w.photoUrl && !state.dossierShowLiveCanvas);
+    const b = getBrand();
 
     document.getElementById('dossierModalContent').innerHTML = `
       <div class="modal-header">
@@ -1535,14 +1729,37 @@
             <div class="spec-cell"><span class="sk">Water Resistance</span><span class="sv">${w.waterResistance}</span></div>
             <div class="spec-cell"><span class="sk">Boutique Status</span><span class="sv">${w.waitlist} (${w.demandLabel})</span></div>
           </div>
+
+          <!-- ACTIVE INTERACTIVE BESPOKE CASEBACK ENGRAVING STUDIO -->
+          <div class="engraving-studio-box">
+            <div class="caseback-medallion" aria-label="Live Caseback Engraving Preview">
+              <span class="cb-brand">${escapeHtml(b.dialWordmark)}</span>
+              <span id="dossierEngravingPreview" class="cb-text">${escapeHtml(state.dossierEngraving || 'J. J. SEEN')}</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label for="dossierEngravingInput" style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);font-weight:700;">
+                ✦ Complimentary Caseback Engraving (Live)
+              </label>
+              <input id="dossierEngravingInput" type="text" maxlength="18" class="luxury-input" placeholder="Your initials or date (e.g. SEEN 2026)" value="${escapeHtml(state.dossierEngraving)}" />
+              <span style="font-size:0.7rem;color:var(--ink-muted);">Hand-engraved onto the caseback & printed on your official ${escapeHtml(b.brandName)} certificate.</span>
+            </div>
+          </div>
+
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
             <button class="btn-secondary" data-action="try-watch" data-id="${w.id}">${wristIconSvg(16)} ${t('tryOnWrist')}</button>
-            <button class="btn-primary" data-action="add-bag" data-id="${w.id}">+ ${t('addToBag')}</button>
+            <button class="btn-primary" data-action="dossier-add-bag" data-id="${w.id}">+ ${t('addToBag')}</button>
           </div>
         </div>
       </div>
     `;
     document.getElementById('dossierModalBackdrop').classList.add('open');
+
+    document.getElementById('dossierEngravingInput')?.addEventListener('input', e => {
+      state.dossierEngraving = e.target.value;
+      const prev = document.getElementById('dossierEngravingPreview');
+      if (prev) prev.textContent = e.target.value.trim() || 'J. J. SEEN';
+    });
+
     if (dossierRaf) { cancelAnimationFrame(dossierRaf); dossierRaf = null; }
     if (!usePhoto) {
       const animateDossier = () => {
@@ -1610,6 +1827,7 @@
     const existing = state.bag.find(i => i.key === key);
     if (existing) existing.qty += 1;
     else state.bag.push({ key, watchId: watch.id, name: watch.name, maison: watch.maison, customLabel, price: unitPrice, qty: 1 });
+    state.lastOrderCert = null;
     saveStorage('vl_bag', state.bag);
     updateHeaderCountersOnly();
     showToast(`Added ${watch.name} (${formatUSD(unitPrice)}) to Bag`);
@@ -1617,6 +1835,7 @@
 
   function openBagDrawer(tab = 'bag') {
     state.bagTab = tab;
+    if (tab !== 'bag') state.bagCheckoutMode = false;
     renderBagDrawer();
     document.getElementById('bagDrawerBackdrop').classList.add('open');
   }
@@ -1625,40 +1844,84 @@
     const subtotal = state.bag.reduce((s, i) => s + i.price * i.qty, 0);
     const wishItems = state.wishlist.map(id => CAT.ALL_WATCHES.find(w => w.id === id)).filter(Boolean);
     const byId = new Map(CAT.ALL_WATCHES.map(w => [w.id, w]));
+    const b = getBrand();
 
-    document.getElementById('bagDrawerContent').innerHTML = `
-      <div class="modal-header">
-        <div class="modal-title-group">
-          <h2>${state.bagTab === 'bag' ? 'Boutique Acquisition Bag (USD)' : 'Private Vault (Wishlist)'}</h2>
-          <p>Insured armored courier & Geneva Seal certification included</p>
-        </div>
-        <button class="close-btn" data-action="close-bag">×</button>
-      </div>
-      <div class="studio-tabs" style="grid-template-columns:1fr 1fr;">
-        <button class="studio-tab ${state.bagTab === 'bag' ? 'active' : ''}" data-action="bag-tab" data-val="bag">Bag (${state.bag.reduce((s, i) => s + i.qty, 0)})</button>
-        <button class="studio-tab ${state.bagTab === 'vault' ? 'active' : ''}" data-action="bag-tab" data-val="vault">Saved Vault (${wishItems.length})</button>
-      </div>
-      <div class="studio-scroll">
-        ${state.bagTab === 'bag' ? (
-          state.bag.length === 0 ? `<p style="color:var(--ink-muted);text-align:center;padding:40px 10px;">Your bag is currently empty.</p>`
-          : state.bag.map(item => {
-            const wObj = byId.get(item.watchId);
-            return `
-              <div class="bag-item">
-                ${wObj ? renderWatchVisualHtml(wObj, 'mini') : `<canvas class="mini-ai-canvas" data-render-watch="${item.watchId}" width="120" height="144" style="width:60px;height:72px;"></canvas>`}
-                <div>
-                  <div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);">${item.maison}</div>
-                  <strong class="serif" style="font-size:1.1rem;">${item.name}</strong>
-                  ${item.customLabel ? `<div style="font-size:0.72rem;color:var(--ink-muted);">Bespoke: ${escapeHtml(item.customLabel)}</div>` : ''}
-                  <div class="mono" style="font-size:0.86rem;margin-top:4px;">${formatUSD(item.price)} × ${item.qty}</div>
-                </div>
-                <button class="close-btn" style="width:28px;height:28px;font-size:0.9rem;" data-action="remove-bag" data-key="${escapeHtml(item.key)}">×</button>
+    let bagBodyHtml = '';
+    if (state.bagTab === 'bag') {
+      if (state.lastOrderCert) {
+        const c = state.lastOrderCert;
+        bagBodyHtml = `
+          <div class="certificate-card">
+            <div style="display:flex;justify-content:center;color:var(--accent);margin-bottom:8px;">
+              ${renderBrandLogo(44)}
+            </div>
+            <div class="hero-kicker" style="margin-bottom:4px;">OFFICIAL CERTIFICATE OF ALLOCATION</div>
+            <h3 class="serif" style="font-size:1.5rem;margin:0 0 6px;">${escapeHtml(b.brandName)}</h3>
+            <div class="mono" style="font-size:0.86rem;color:var(--accent);font-weight:700;margin-bottom:14px;">${escapeHtml(c.id)}</div>
+            <div style="text-align:left;font-size:0.82rem;border-top:1px solid var(--border-subtle);border-bottom:1px solid var(--border-subtle);padding:12px 0;margin-bottom:14px;display:flex;flex-direction:column;gap:6px;">
+              <div><span style="color:var(--ink-muted);">Allocated Client:</span> <strong>${escapeHtml(c.clientName)}</strong> (${escapeHtml(c.email)})</div>
+              <div><span style="color:var(--ink-muted);">Delivery Salon / City:</span> <strong>${escapeHtml(c.city)}</strong></div>
+              <div><span style="color:var(--ink-muted);">Timepieces:</span> ${(c.items || []).map(i => `<strong>${escapeHtml(i.name)}</strong>${i.customLabel ? ` [${escapeHtml(i.customLabel)}]` : ''} ×${i.qty}`).join(', ')}</div>
+              <div><span style="color:var(--ink-muted);">Total Allocated (USD):</span> <strong class="mono" style="color:var(--accent);">${formatUSD(c.total)}</strong></div>
+            </div>
+            <div style="font-size:0.74rem;color:var(--ink-muted);margin-bottom:14px;">
+              Authenticated & Signed by <strong style="color:var(--ink);">${escapeHtml(b.founder)}</strong> • Logged Live in Admin Orders
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+              <button class="btn-primary" data-action="go-admin-orders">View in Admin Orders</button>
+              <button class="btn-secondary" data-action="close-cert">Done</button>
+            </div>
+          </div>
+        `;
+      } else if (state.bagCheckoutMode && state.bag.length > 0) {
+        bagBodyHtml = `
+          <form id="vipCheckoutForm" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="hero-kicker">VIP CONCIERGE ALLOCATION</div>
+            <p style="margin:0;font-size:0.82rem;color:var(--ink-muted);">Enter your client details to issue your official <strong>${escapeHtml(b.brandName)}</strong> Allocation Certificate and log your order live.</p>
+            <input required name="clientName" class="luxury-input" placeholder="Client Full Name" />
+            <input required name="email" type="email" class="luxury-input" placeholder="Email Address (for provenance dossier)" />
+            <select name="city" class="luxury-select">
+              <option>Dhaka — Gulshan VIP Courier</option>
+              <option>Geneva — Rue du Rhône Boutique</option>
+              <option>Dubai — DIFC Private Vault</option>
+              <option>London — Mayfair Salon</option>
+              <option>New York — Fifth Avenue</option>
+            </select>
+            <div style="padding:12px;background:var(--surface);border:1px solid var(--border-subtle);border-radius:3px;font-size:0.8rem;">
+              ${state.bag.map(i => `<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:4px;"><span>${escapeHtml(i.name)} ×${i.qty}</span><strong class="mono">${formatUSD(i.price * i.qty)}</strong></div>`).join('')}
+              <div style="display:flex;justify-content:space-between;border-top:1px solid var(--border-subtle);padding-top:8px;margin-top:6px;">
+                <span>Total Allocation (USD)</span><strong class="mono" style="color:var(--accent);">${formatUSD(subtotal)}</strong>
               </div>
-            `;
-          }).join('')
-        ) : (
-          wishItems.length === 0 ? `<p style="color:var(--ink-muted);text-align:center;padding:40px 10px;">Tap ♥ on any timepiece to save it here.</p>`
-          : wishItems.map(w => `
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" data-action="cancel-checkout">← Back</button>
+              <button type="submit" class="btn-primary" style="flex:1;">✦ Issue Allocation Certificate</button>
+            </div>
+          </form>
+        `;
+      } else if (state.bag.length === 0) {
+        bagBodyHtml = `<p style="color:var(--ink-muted);text-align:center;padding:40px 10px;">Your bag is currently empty.</p>`;
+      } else {
+        bagBodyHtml = state.bag.map(item => {
+          const wObj = byId.get(item.watchId);
+          return `
+            <div class="bag-item">
+              ${wObj ? renderWatchVisualHtml(wObj, 'mini') : `<canvas class="mini-ai-canvas" data-render-watch="${item.watchId}" width="120" height="144" style="width:60px;height:72px;"></canvas>`}
+              <div>
+                <div style="font-size:0.68rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);">${item.maison}</div>
+                <strong class="serif" style="font-size:1.1rem;">${item.name}</strong>
+                ${item.customLabel ? `<div style="font-size:0.72rem;color:var(--ink-muted);">Bespoke: ${escapeHtml(item.customLabel)}</div>` : ''}
+                <div class="mono" style="font-size:0.86rem;margin-top:4px;">${formatUSD(item.price)} × ${item.qty}</div>
+              </div>
+              <button class="close-btn" style="width:28px;height:28px;font-size:0.9rem;" data-action="remove-bag" data-key="${escapeHtml(item.key)}">×</button>
+            </div>
+          `;
+        }).join('');
+      }
+    } else {
+      bagBodyHtml = wishItems.length === 0
+        ? `<p style="color:var(--ink-muted);text-align:center;padding:40px 10px;">Tap ♥ on any timepiece to save it here.</p>`
+        : wishItems.map(w => `
             <div class="bag-item">
               ${renderWatchVisualHtml(w, 'mini')}
               <div>
@@ -1671,47 +1934,95 @@
                 <button class="btn-secondary" style="padding:5px 9px;font-size:0.66rem;" data-action="add-bag" data-id="${w.id}">+ Bag</button>
               </div>
             </div>
-          `).join('')
-        )}
+          `).join('');
+    }
+
+    document.getElementById('bagDrawerContent').innerHTML = `
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2>${state.bagTab === 'bag' ? `${escapeHtml(b.dialWordmark)} Acquisition Bag (USD)` : 'Private Vault (Wishlist)'}</h2>
+          <p>Insured armored courier & ${escapeHtml(b.brandName)} provenance certificate</p>
+        </div>
+        <button class="close-btn" data-action="close-bag">×</button>
       </div>
-      ${state.bagTab === 'bag' && state.bag.length > 0 ? `
+      <div class="studio-tabs" style="grid-template-columns:1fr 1fr;">
+        <button class="studio-tab ${state.bagTab === 'bag' ? 'active' : ''}" data-action="bag-tab" data-val="bag">Bag (${state.bag.reduce((s, i) => s + i.qty, 0)})</button>
+        <button class="studio-tab ${state.bagTab === 'vault' ? 'active' : ''}" data-action="bag-tab" data-val="vault">Saved Vault (${wishItems.length})</button>
+      </div>
+      <div class="studio-scroll">${bagBodyHtml}</div>
+      ${state.bagTab === 'bag' && state.bag.length > 0 && !state.bagCheckoutMode && !state.lastOrderCert ? `
         <div class="studio-footer" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
             <span style="color:var(--ink-muted);font-size:0.82rem;">Total Acquisition (USD)</span>
             <strong class="mono" style="font-size:1.3rem;">${formatUSD(subtotal)}</strong>
           </div>
-          <button class="btn-primary" style="width:100%;" data-action="checkout-bag">Complete Concierge Reservation</button>
+          <button class="btn-primary" style="width:100%;" data-action="start-checkout">Proceed to VIP Allocation →</button>
         </div>
       ` : ''}
     `;
+
+    document.getElementById('vipCheckoutForm')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const orderPayload = {
+        clientName: String(fd.get('clientName') || 'VIP Client').trim(),
+        email: String(fd.get('email') || '').trim(),
+        city: String(fd.get('city') || 'Dhaka').trim(),
+        items: state.bag.map(x => ({ ...x })),
+        total: subtotal
+      };
+      const savedOrder = ADMIN_ENG && ADMIN_ENG.recordOrder
+        ? await ADMIN_ENG.recordOrder(orderPayload)
+        : { id: 'SEEN-' + Math.random().toString(36).slice(2, 7).toUpperCase(), ...orderPayload };
+      state.bag = [];
+      state.bagCheckoutMode = false;
+      state.lastOrderCert = savedOrder;
+      saveStorage('vl_bag', state.bag);
+      updateHeaderCountersOnly();
+      renderBagDrawer();
+      if (state.route === 'admin') renderApp();
+      showToast(`Allocation Certificate ${savedOrder.id} Issued!`);
+    });
+
     paintAllVisibleWatchCanvases();
   }
 
   function openSalonModal() {
+    const b = getBrand();
     document.getElementById('salonModalContent').innerHTML = `
       <div class="modal-header">
-        <div class="modal-title-group"><h2>Private Salon Viewing</h2><p>Geneva, Dubai, Paris, or Dhaka Private Lounge</p></div>
+        <div class="modal-title-group"><h2>${escapeHtml(b.brandName)} Private Salon</h2><p>Dhaka VIP Lounge, Geneva, Dubai, or London</p></div>
         <button class="close-btn" data-action="close-salon">×</button>
       </div>
       <form id="salonBookingForm" style="padding:22px;display:flex;flex-direction:column;gap:14px;">
         <input required name="clientName" class="luxury-input" placeholder="Full Name" />
         <input required name="email" type="email" class="luxury-input" placeholder="Private Email Address" />
         <select name="salon" class="luxury-select">
-          <option>Geneva Flagship — Rue du Rhône</option>
           <option>Dhaka Private VIP Lounge — Gulshan</option>
+          <option>Geneva Flagship — Rue du Rhône</option>
           <option>Dubai DIFC Horology Salon</option>
-          <option>Paris Place Vendôme Atelier</option>
+          <option>London Mayfair Private Atelier</option>
         </select>
         <input required name="date" type="date" class="luxury-input" />
         <button type="submit" class="btn-primary">Confirm Private Invitation</button>
       </form>
     `;
     document.getElementById('salonModalBackdrop').classList.add('open');
-    document.getElementById('salonBookingForm').addEventListener('submit', e => {
+    document.getElementById('salonBookingForm').addEventListener('submit', async e => {
       e.preventDefault();
-      const code = 'VL-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+      const fd = new FormData(e.target);
+      const bookingPayload = {
+        clientName: String(fd.get('clientName') || 'VIP Guest').trim(),
+        email: String(fd.get('email') || '').trim(),
+        salon: String(fd.get('salon') || 'Dhaka VIP Lounge').trim(),
+        date: String(fd.get('date') || '').trim()
+      };
+      const saved = ADMIN_ENG && ADMIN_ENG.recordBooking
+        ? await ADMIN_ENG.recordBooking(bookingPayload)
+        : { id: 'SN-' + Math.random().toString(36).slice(2, 7).toUpperCase() };
       document.getElementById('salonModalBackdrop').classList.remove('open');
-      showToast(`Private Salon Confirmed • Code ${code}`);
+      if (state.route === 'admin') renderApp();
+      showToast(`Private Salon Confirmed • Code ${saved.id}`);
     });
   }
 
@@ -1746,13 +2057,38 @@
   }
 
   // =========================================================================
+  // ADMIN PANEL BRIDGE HELPERS
+  // =========================================================================
+  function getAdminHelpers() {
+    return {
+      lang: state.lang,
+      renderSharedHeader,
+      renderFooter,
+      renderWatchVisualHtml,
+      refreshAdmin: () => {
+        if (state.route !== 'admin') return;
+        const root = document.getElementById('appRoot');
+        root.innerHTML = ADMIN_UI.render(getAdminHelpers());
+        paintAllVisibleWatchCanvases();
+        ADMIN_UI.bind(getAdminHelpers());
+      },
+      refreshApp: () => renderApp(),
+      showToast,
+      clearCanvasCache: () => renderedCanvasCache.clear()
+    };
+  }
+
+  // =========================================================================
   // MAIN RENDER & INPUT BINDINGS
   // =========================================================================
   function renderApp() {
     syncBodyTheme();
+    const b = getBrand();
+    document.title = `${b.brandName} — By ${b.founder} | Luxury Watches & Wrist Mockup`;
     const root = document.getElementById('appRoot');
     if (state.route === 'landing') root.innerHTML = renderLanding();
     else if (state.route === 'mockup') root.innerHTML = renderMockupPage();
+    else if (state.route === 'admin' && ADMIN_UI) root.innerHTML = ADMIN_UI.render(getAdminHelpers());
     else root.innerHTML = renderBoutique();
 
     paintAllVisibleWatchCanvases();
@@ -1764,6 +2100,8 @@
         e.preventDefault();
         openAiDrawer(document.getElementById('landingAiInput')?.value || '');
       });
+    } else if (state.route === 'admin' && ADMIN_UI) {
+      ADMIN_UI.bind(getAdminHelpers());
     } else {
       bindSharedInputs();
     }
@@ -1822,10 +2160,34 @@
       const r = document.getElementById('tiltReadout');
       if (r) r.textContent = `${state.mockup.tiltDeg}°`;
     });
+
+    // Active Live Studio Reflection Parallax on Real Wrist Canvas
+    const cv = document.getElementById('wristMockupCanvas');
+    if (cv && !cv.dataset.parallaxBound) {
+      cv.dataset.parallaxBound = '1';
+      cv.addEventListener('pointermove', e => {
+        const rect = cv.getBoundingClientRect();
+        if (rect.width > 0) {
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          state.mockup.pointerLightX = Math.max(-1, Math.min(1, nx));
+        }
+      }, { passive: true });
+      cv.addEventListener('pointerleave', () => {
+        state.mockup.pointerLightX = 0;
+      }, { passive: true });
+    }
   }
 
   // Global Delegated Event Handler (zero-flicker partial updates wherever possible!)
   document.addEventListener('click', e => {
+    // 1. Admin Panel Delegated Controls
+    const adminBtn = e.target.closest('[data-admin-action]');
+    if (adminBtn && ADMIN_UI) {
+      ADMIN_UI.handleClick(adminBtn.dataset.adminAction, adminBtn, getAdminHelpers());
+      return;
+    }
+
+    // 2. Main Boutique & Mockup Delegated Controls
     const btn = e.target.closest('[data-action]');
     if (!btn) {
       if (e.target.id === 'dossierModalBackdrop') closeDossier();
@@ -1844,6 +2206,12 @@
       case 'go-landing': navigate('landing'); break;
       case 'go-women': navigate('women'); break;
       case 'go-men': navigate('men'); break;
+      case 'go-admin': navigate('admin'); break;
+      case 'go-admin-orders':
+        document.getElementById('bagDrawerBackdrop').classList.remove('open');
+        if (ADMIN_UI && ADMIN_UI.ui) ADMIN_UI.ui.tab = 'orders';
+        navigate('admin');
+        break;
 
       case 'scroll-landing-details': {
         const el = document.getElementById('landingDetailsPage');
@@ -1864,8 +2232,7 @@
 
       case 'landing-sig-filter': {
         state.landingGalleryFilter = val;
-        const signatureIds = ['m28', 'w01', 'm25', 'w07', 'm31', 'w08', 'm30', 'w12', 'm33', 'w13', 'm36', 'w15'];
-        const allSigs = signatureIds.map(sid => CAT.ALL_WATCHES.find(w => w.id === sid)).filter(Boolean);
+        const allSigs = getLandingSignatureWatches();
         const visibleSigs = val === 'all' ? allSigs : allSigs.filter(w => w.gender === val);
         const grid = document.getElementById('landingSignatureGrid');
         if (grid) {
@@ -1935,12 +2302,28 @@
         if (state.autoPlay) showToast('Auto-Transition Showcase Started');
         break;
 
+      case 'toggle-tick-audio': {
+        if (ADMIN_ENG && ADMIN_ENG.tickAudio) {
+          const enabled = ADMIN_ENG.tickAudio.toggle();
+          const tb = document.getElementById('tickAudioBtn');
+          if (tb) {
+            tb.classList.toggle('active', enabled);
+            tb.textContent = enabled ? '🔊 Beat ON' : '🔇 Swiss Beat';
+          }
+          showToast(enabled ? '4Hz Swiss Mechanical Escapement Tick ON' : 'Mechanical Tick Muted');
+        }
+        break;
+      }
+
       case 'mockup-gender': {
         const g = val === 'women' ? 'women' : 'men';
         state.mockup.gender = g;
         state.mockupListScope = g;
         state.filters.category = 'All';
-        const first = g === 'women' ? CAT.WOMENS_WATCHES[6] : CAT.MENS_WATCHES[27];
+        const first = g === 'women'
+          ? (CAT.WOMENS_WATCHES[6] || CAT.WOMENS_WATCHES[0] || CAT.ALL_WATCHES[0])
+          : (CAT.MENS_WATCHES[27] || CAT.MENS_WATCHES[0] || CAT.ALL_WATCHES[0]);
+        if (!first) break;
         const prev = CAT.ALL_WATCHES.find(w => w.id === state.mockupWatchId);
         state.mockupWatchId = first.id;
         state.mockup.caseDiameter = first.caseDiameter;
@@ -1976,8 +2359,9 @@
       case 'mockup-download': {
         const cv = document.getElementById('wristMockupCanvas');
         if (cv) {
+          const slug = (getBrand().dialWordmark || 'seen').toLowerCase().replace(/[^a-z0-9]+/g, '-');
           const link = document.createElement('a');
-          link.download = `valencour-real-wrist-${state.mockupWatchId}.png`;
+          link.download = `${slug}-horology-wrist-${state.mockupWatchId}.png`;
           link.href = cv.toDataURL('image/png');
           link.click();
           showToast('Saved Realistic Wrist Try-On PNG');
@@ -2012,6 +2396,16 @@
       case 'open-dossier': openDossier(id, false); break;
       case 'toggle-dossier-view': openDossier(id, !state.dossierShowLiveCanvas); break;
       case 'close-dossier': closeDossier(); break;
+      case 'dossier-add-bag': {
+        const w = CAT.ALL_WATCHES.find(x => x.id === id);
+        if (w) {
+          const eng = (state.dossierEngraving || '').trim();
+          addToBag(w, eng ? `Engraved: "${eng}"` : null);
+          closeDossier();
+          openBagDrawer('bag');
+        }
+        break;
+      }
 
       case 'open-ai': openAiDrawer(); break;
       case 'open-ai-api': openAiDrawer('', true); break;
@@ -2027,19 +2421,25 @@
       case 'open-bag': openBagDrawer('bag'); break;
       case 'open-vault': openBagDrawer('vault'); break;
       case 'close-bag': document.getElementById('bagDrawerBackdrop').classList.remove('open'); break;
-      case 'bag-tab': state.bagTab = val; renderBagDrawer(); break;
+      case 'bag-tab': state.bagTab = val; state.bagCheckoutMode = false; renderBagDrawer(); break;
       case 'remove-bag':
         state.bag = state.bag.filter(i => i.key !== btn.dataset.key);
         saveStorage('vl_bag', state.bag);
         renderBagDrawer();
         updateHeaderCountersOnly();
         break;
-      case 'checkout-bag':
-        state.bag = [];
-        saveStorage('vl_bag', state.bag);
+      case 'start-checkout':
+        state.bagCheckoutMode = true;
+        state.lastOrderCert = null;
+        renderBagDrawer();
+        break;
+      case 'cancel-checkout':
+        state.bagCheckoutMode = false;
+        renderBagDrawer();
+        break;
+      case 'close-cert':
+        state.lastOrderCert = null;
         document.getElementById('bagDrawerBackdrop').classList.remove('open');
-        updateHeaderCountersOnly();
-        showToast('Concierge Order Reserved! Geneva Advisor will contact you shortly.');
         break;
 
       case 'toggle-wish': {
@@ -2081,13 +2481,14 @@
   });
 
   document.addEventListener('keydown', e => {
+    const tag = document.activeElement?.tagName;
     if (e.key === 'Escape') {
       closeDossier();
       closeAiDrawer();
       document.getElementById('bagDrawerBackdrop').classList.remove('open');
       document.getElementById('compareModalBackdrop').classList.remove('open');
       document.getElementById('salonModalBackdrop').classList.remove('open');
-    } else if (state.route === 'mockup' && document.activeElement?.tagName !== 'INPUT') {
+    } else if (state.route === 'mockup' && tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
       if (e.key === 'ArrowRight') stepMockupWatch(1, false);
       else if (e.key === 'ArrowLeft') stepMockupWatch(-1, false);
     }
@@ -2098,12 +2499,24 @@
     if (next !== state.route) navigate(next);
   });
 
-  // Boot app
+  // Boot app + hydrate persisted Admin watches, wrist calibrations, orders & salon bookings from IndexedDB
+  startLiveClocksAndPulse();
   renderApp();
   if (state.route === 'mockup') {
     WRIST.preloadWatchPhotos(state.mockup.gender === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
     WRIST.triggerWatchTransition(null, state.mockupWatchId, state.mockup);
     observeMockupStageVisibility();
     startMockupLoop();
+  }
+  if (ADMIN_ENG && ADMIN_ENG.initAdminStore) {
+    ADMIN_ENG.initAdminStore().then(() => {
+      renderedCanvasCache.clear();
+      renderApp();
+      if (state.route === 'mockup') {
+        WRIST.preloadWatchPhotos(state.mockup.gender === 'women' ? CAT.WOMENS_WATCHES : CAT.MENS_WATCHES);
+        observeMockupStageVisibility();
+        startMockupLoop();
+      }
+    }).catch(() => {});
   }
 })();

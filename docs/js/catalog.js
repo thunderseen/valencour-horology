@@ -1,5 +1,5 @@
 /**
- * MAISON VALENCOUR GENÈVE — Complete Luxury Timepiece Catalog
+ * SEEN HOROLOGY — BY JAYED JAMAN SEEN — Complete Luxury Timepiece Catalog
  * 36 Men's Luxury Watches ($1,850 → $485,000 USD)
  * 15 Women's Luxury Watches ($2,200 → $295,000 USD)
  * Every piece includes horological specs, live market demand analytics,
@@ -11,8 +11,8 @@
   const MENS_WATCHES = [
     // --- TIER 1: ENTRY LUXURY ($1,850 – $4,950) ---
     {
-      id: 'm01', gender: 'men', ref: 'VL-1884-FL01',
-      maison: 'Valencour Heritage', name: 'Alpinist Field 38',
+      id: 'm01', gender: 'men', ref: 'SN-1884-FL01',
+      maison: 'SEEN Heritage', name: 'Alpinist Field 38',
       category: 'Dress', price: 1850,
       caseDiameter: 38, caseMaterial: 'Brushed 316L Steel', metalKey: 'steel',
       dialName: 'Matte Slate Charcoal', dialColor: '#252930', dialTexture: 'linen',
@@ -27,8 +27,8 @@
       summaryBn: '৩৮মিমি সুইস অটোমেটিক ফিল্ড-ড্রেস ঘড়ি, ম্যাট স্লেট ডায়াল ও হ্যান্ড-স্টিচড লেদার স্ট্র্যাপে।'
     },
     {
-      id: 'm02', gender: 'men', ref: 'VL-2040-DR02',
-      maison: 'Valencour Classique', name: 'Genève Slimline Ivory',
+      id: 'm02', gender: 'men', ref: 'SN-2040-DR02',
+      maison: 'SEEN Classique', name: 'Genève Slimline Ivory',
       category: 'Dress', price: 2350,
       caseDiameter: 39, caseMaterial: 'Polished Stainless Steel', metalKey: 'steel',
       dialName: 'Porcelain Ivory Enamel', dialColor: '#ece5d8', dialTexture: 'enamel',
@@ -43,8 +43,8 @@
       summaryBn: 'আল্ট্রা-থিন হ্যান্ড-উন্ড ড্রেস ঘড়ি, আইভরি এনামেল ডায়াল ও ব্লুড হ্যান্ডস।'
     },
     {
-      id: 'm03', gender: 'men', ref: 'VL-3010-DV03',
-      maison: 'Valencour Marine', name: 'Pelagos Abyss 300M',
+      id: 'm03', gender: 'men', ref: 'SN-3010-DV03',
+      maison: 'SEEN Marine', name: 'Pelagos Abyss 300M',
       category: 'Diver', price: 2950,
       caseDiameter: 41, caseMaterial: 'Brushed Steel', metalKey: 'steel',
       dialName: 'Deep Ocean Blue', dialColor: '#102642', dialTexture: 'sunburst',
@@ -59,8 +59,8 @@
       summaryBn: '৩০০ মিটার ওয়াটার-রেজিস্ট্যান্ট সিরামিক বেজেল লাক্সারি ডাইভার ঘড়ি।'
     },
     {
-      id: 'm04', gender: 'men', ref: 'VL-3190-AV04',
-      maison: 'Valencour Aéro', name: 'Chrono-Flieger Mark IV',
+      id: 'm04', gender: 'men', ref: 'SN-3190-AV04',
+      maison: 'SEEN Aéro', name: 'Chrono-Flieger Mark IV',
       category: 'Chronograph', price: 3450,
       caseDiameter: 42, caseMaterial: 'Bead-Blasted Titanium', metalKey: 'titanium',
       dialName: 'Cockpit Matte Black', dialColor: '#14161a', dialTexture: 'matte',
@@ -75,8 +75,8 @@
       summaryBn: 'গ্রেড-৫ টাইটেনিয়াম পাইলট ক্রোনোগ্রাফ, দুর্দান্ত লুমিনাস আরবিক নিউমেরাল।'
     },
     {
-      id: 'm05', gender: 'men', ref: 'VL-3340-DR05',
-      maison: 'Valencour Classique', name: 'Tank Souverain Steel',
+      id: 'm05', gender: 'men', ref: 'SN-3340-DR05',
+      maison: 'SEEN Classique', name: 'Tank Souverain Steel',
       category: 'Dress', price: 3890,
       caseDiameter: 35, caseMaterial: 'Polished Steel', metalKey: 'steel',
       dialName: 'Silvered Flinqué Guilloché', dialColor: '#e4e6ea', dialTexture: 'guilloche',
@@ -91,8 +91,8 @@
       summaryBn: 'ক্লাসিক আয়তাকার আর্ট-ডেকো ডিজাইন, গিলোশে ডায়াল ও নেভি অ্যালিগেটর স্ট্র্যাপ।'
     },
     {
-      id: 'm06', gender: 'men', ref: 'VL-3500-GM06',
-      maison: 'Valencour Horizon', name: 'Meridian GMT Pepsi',
+      id: 'm06', gender: 'men', ref: 'SN-3500-GM06',
+      maison: 'SEEN Horizon', name: 'Meridian GMT Pepsi',
       category: 'GMT', price: 4250,
       caseDiameter: 40, caseMaterial: '904L Stainless Steel', metalKey: 'steel',
       dialName: 'Gloss Obsidian Black', dialColor: '#0e1014', dialTexture: 'enamel',
@@ -107,8 +107,8 @@
       summaryBn: 'ডুয়েল টাইম-জোন ট্রু-জিএমটি ঘড়ি, লাল-নীল সিরামিক বেজেল ও জুবিলি ব্রেসলেট।'
     },
     {
-      id: 'm07', gender: 'men', ref: 'VL-3680-DV07',
-      maison: 'Valencour Marine', name: 'Emerald Seamaster 300',
+      id: 'm07', gender: 'men', ref: 'SN-3680-DV07',
+      maison: 'SEEN Marine', name: 'Emerald Seamaster 300',
       category: 'Diver', price: 4650,
       caseDiameter: 41, caseMaterial: 'Brushed 904L Steel', metalKey: 'steel',
       dialName: 'British Racing Emerald', dialColor: '#0d3b2c', dialTexture: 'sunburst',
@@ -123,8 +123,8 @@
       summaryBn: 'ব্রিটিশ রেসিং এমেরাল্ড ডায়াল ও ৩০০ মিটার ওয়াটার-রেজিস্ট্যান্ট মাস্টার ডাইভার।'
     },
     {
-      id: 'm08', gender: 'men', ref: 'VL-3890-CH08',
-      maison: 'Valencour Vitesse', name: 'Le Mans Tachymètre',
+      id: 'm08', gender: 'men', ref: 'SN-3890-CH08',
+      maison: 'SEEN Vitesse', name: 'Le Mans Tachymètre',
       category: 'Chronograph', price: 4950,
       caseDiameter: 40, caseMaterial: '316L Steel', metalKey: 'steel',
       dialName: 'Panda Polar White', dialColor: '#ebe8e0', dialTexture: 'matte',
@@ -141,8 +141,8 @@
 
     // --- TIER 2: PRESTIGE SWISS ($5,400 – $14,800) ---
     {
-      id: 'm09', gender: 'men', ref: 'VL-4100-DR09',
-      maison: 'Valencour Classique', name: 'Calatrava Salmon Sector',
+      id: 'm09', gender: 'men', ref: 'SN-4100-DR09',
+      maison: 'SEEN Classique', name: 'Calatrava Salmon Sector',
       category: 'Dress', price: 5400,
       caseDiameter: 39, caseMaterial: 'Polished Steel', metalKey: 'steel',
       dialName: 'Copper Salmon Sunburst', dialColor: '#c9886b', dialTexture: 'sunburst',
@@ -157,8 +157,8 @@
       summaryBn: 'স্যামন কপার সানবার্স্ট ডায়াল ও চেস্টনাট অ্যালিগেটর স্ট্র্যাপে আভিজাত্য।'
     },
     {
-      id: 'm10', gender: 'men', ref: 'VL-4290-DR10',
-      maison: 'Valencour Royale', name: 'Sovereign Date Fluted 41',
+      id: 'm10', gender: 'men', ref: 'SN-4290-DR10',
+      maison: 'SEEN Royale', name: 'Sovereign Date Fluted 41',
       category: 'Dress', price: 6450,
       caseDiameter: 41, caseMaterial: 'Steel & White Gold Bezel', metalKey: 'steel',
       dialName: 'Midnight Sunburst Navy', dialColor: '#132440', dialTexture: 'sunburst',
@@ -173,8 +173,8 @@
       summaryBn: 'হোয়াইট গোল্ড ফ্লুটেড বেজেল, মিডনাইট নেভি ডায়াল ও জুবিলি ব্রেসলেট।'
     },
     {
-      id: 'm11', gender: 'men', ref: 'VL-4450-DV11',
-      maison: 'Valencour Marine', name: 'Nautique Ceramic Noir',
+      id: 'm11', gender: 'men', ref: 'SN-4450-DV11',
+      maison: 'SEEN Marine', name: 'Nautique Ceramic Noir',
       category: 'Diver', price: 7200,
       caseDiameter: 42, caseMaterial: 'Matte Black Ceramic', metalKey: 'ceramic',
       dialName: 'Stealth Obsidian Wave', dialColor: '#0e1013', dialTexture: 'guilloche',
@@ -189,8 +189,8 @@
       summaryBn: 'ম্যাট ব্ল্যাক সিরামিক কেস ও এফকেএম রাবার স্ট্র্যাপে আধুনিক স্টেলথ লাক্সারি।'
     },
     {
-      id: 'm12', gender: 'men', ref: 'VL-4680-GM12',
-      maison: 'Valencour Horizon', name: 'Batman Dual-Time 40',
+      id: 'm12', gender: 'men', ref: 'SN-4680-GM12',
+      maison: 'SEEN Horizon', name: 'Batman Dual-Time 40',
       category: 'GMT', price: 8400,
       caseDiameter: 40, caseMaterial: '904L Steel', metalKey: 'steel',
       dialName: 'Lacquer Obsidian', dialColor: '#0c0e12', dialTexture: 'enamel',
@@ -205,8 +205,8 @@
       summaryBn: 'ব্ল্যাক-কোবাল্ট সিরামিক বেজেলের জনপ্রিয় ব্যাটম্যান জিএমটি — উচ্চ রিসেল ডিমান্ড।'
     },
     {
-      id: 'm13', gender: 'men', ref: 'VL-4910-CU13',
-      maison: 'Valencour Marina', name: 'Luminor Cushion Marina',
+      id: 'm13', gender: 'men', ref: 'SN-4910-CU13',
+      maison: 'SEEN Marina', name: 'Luminor Cushion Marina',
       category: 'Diver', price: 9150,
       caseDiameter: 44, caseMaterial: 'Brushed Titanium', metalKey: 'titanium',
       dialName: 'Tobacco Brown Sandwich', dialColor: '#3a291f', dialTexture: 'fume',
@@ -221,8 +221,8 @@
       summaryBn: '৪৪মিমি বোল্ড কুশন টাইটেনিয়াম কেস ও টোব্যাকো ব্রাউন স্যান্ডউইচ ডায়াল।'
     },
     {
-      id: 'm14', gender: 'men', ref: 'VL-5120-MN14',
-      maison: 'Valencour Astronomie', name: 'Master Ultra-Thin Moon',
+      id: 'm14', gender: 'men', ref: 'SN-5120-MN14',
+      maison: 'SEEN Astronomie', name: 'Master Ultra-Thin Moon',
       category: 'Moonphase', price: 10500,
       caseDiameter: 39, caseMaterial: 'Polished Steel', metalKey: 'steel',
       dialName: 'Midnight Sunburst Indigo', dialColor: '#121d36', dialTexture: 'sunburst',
@@ -237,8 +237,8 @@
       summaryBn: '১২২ বছর নিখুঁত অ্যাস্ট্রোনমিক্যাল মুনফেজ ও সানবার্স্ট ইন্ডিগো ড্রেস ওয়াচ।'
     },
     {
-      id: 'm15', gender: 'men', ref: 'VL-5380-CH15',
-      maison: 'Valencour Vitesse', name: 'Cosmograph Steel Noir',
+      id: 'm15', gender: 'men', ref: 'SN-5380-CH15',
+      maison: 'SEEN Vitesse', name: 'Cosmograph Steel Noir',
       category: 'Chronograph', price: 11900,
       caseDiameter: 40, caseMaterial: '904L Steel', metalKey: 'steel',
       dialName: 'Jet Black Sunray', dialColor: '#111317', dialTexture: 'sunburst',
@@ -253,8 +253,8 @@
       summaryBn: 'বিশ্বের অন্যতম হাই-ডিমান্ড রেসিং ক্রোনোগ্রাফ — দুর্দান্ত ইনভেস্টমেন্ট ভ্যালু।'
     },
     {
-      id: 'm16', gender: 'men', ref: 'VL-5600-DR16',
-      maison: 'Valencour Royale', name: 'Rolesor Champagne Jubilee',
+      id: 'm16', gender: 'men', ref: 'SN-5600-DR16',
+      maison: 'SEEN Royale', name: 'Rolesor Champagne Jubilee',
       category: 'Dress', price: 12950,
       caseDiameter: 41, caseMaterial: 'Steel & 18k Yellow Gold', metalKey: 'twotone',
       dialName: 'Champagne Gold Sunburst', dialColor: '#c9ae6f', dialTexture: 'sunburst',
@@ -269,8 +269,8 @@
       summaryBn: '১৮ ক্যারেট ইয়েলো গোল্ড ও স্টিল টু-টোন কেস, শ্যাম্পেন ডায়াল ও ডায়মন্ড মার্কার।'
     },
     {
-      id: 'm17', gender: 'men', ref: 'VL-5820-GM17',
-      maison: 'Valencour Horizon', name: 'Root Beer Everose GMT',
+      id: 'm17', gender: 'men', ref: 'SN-5820-GM17',
+      maison: 'SEEN Horizon', name: 'Root Beer Everose GMT',
       category: 'GMT', price: 13800,
       caseDiameter: 40, caseMaterial: 'Steel & 18k Rose Gold', metalKey: 'rosegold',
       dialName: 'Obsidian Gloss', dialColor: '#121010', dialTexture: 'enamel',
@@ -285,8 +285,8 @@
       summaryBn: 'রুট-বিয়ার রোজ গোল্ড জিএমটি, গরম ব্রোঞ্জ-চকলেট টোনে রাজকীয় লুক।'
     },
     {
-      id: 'm18', gender: 'men', ref: 'VL-5990-GM18',
-      maison: 'Valencour Horizon', name: 'Worldtimer Genève 24H',
+      id: 'm18', gender: 'men', ref: 'SN-5990-GM18',
+      maison: 'SEEN Horizon', name: 'Worldtimer Genève 24H',
       category: 'GMT', price: 14800,
       caseDiameter: 40, caseMaterial: 'Polished 18k White Gold', metalKey: 'platinum',
       dialName: 'Cloisonné Ocean Blue', dialColor: '#18385e', dialTexture: 'guilloche',
@@ -303,8 +303,8 @@
 
     // --- TIER 3: HIGH HOROLOGY ($16,500 – $48,000) ---
     {
-      id: 'm19', gender: 'men', ref: 'VL-6100-SP19',
-      maison: 'Valencour Octa', name: 'Royal Octagon 41 Steel',
+      id: 'm19', gender: 'men', ref: 'SN-6100-SP19',
+      maison: 'SEEN Octa', name: 'Royal Octagon 41 Steel',
       category: 'Integrated Sport', price: 16500,
       caseDiameter: 41, caseMaterial: 'Hand-Brushed Steel', metalKey: 'steel',
       dialName: 'Bleu Nuit Tapisserie', dialColor: '#172c4d', dialTexture: 'tapisserie',
@@ -319,8 +319,8 @@
       summaryBn: 'অক্টাগোনাল বেজেল ও ট্যাপিসারি ব্লু ডায়াল — বিশ্বের অন্যতম কাঙ্ক্ষিত আইকনিক স্পোর্টস ওয়াচ।'
     },
     {
-      id: 'm20', gender: 'men', ref: 'VL-6350-DR20',
-      maison: 'Valencour Classique', name: 'Patrimony 18k Rose Gold',
+      id: 'm20', gender: 'men', ref: 'SN-6350-DR20',
+      maison: 'SEEN Classique', name: 'Patrimony 18k Rose Gold',
       category: 'Dress', price: 19200,
       caseDiameter: 40, caseMaterial: '18k 5N Rose Gold', metalKey: 'rosegold',
       dialName: 'Warm Opaline Ivory', dialColor: '#efe7dc', dialTexture: 'enamel',
@@ -335,8 +335,8 @@
       summaryBn: 'জেনেভা সিল সার্টিফাইড ১৮ ক্যারেট রোজ গোল্ড আল্ট্রা-থিন ওল্ড-মানি ড্রেস ওয়াচ।'
     },
     {
-      id: 'm21', gender: 'men', ref: 'VL-6580-MN21',
-      maison: 'Valencour Astronomie', name: 'Équation Annual Calendar',
+      id: 'm21', gender: 'men', ref: 'SN-6580-MN21',
+      maison: 'SEEN Astronomie', name: 'Équation Annual Calendar',
       category: 'Moonphase', price: 22400,
       caseDiameter: 40, caseMaterial: '18k Yellow Gold', metalKey: 'gold',
       dialName: 'Forest Emerald Fumé', dialColor: '#123828', dialTexture: 'fume',
@@ -351,8 +351,8 @@
       summaryBn: 'সলিড ১৮কে ইয়েলো গোল্ড ও স্মোকড এমেরাল্ড ডায়ালে অ্যানুয়াল ক্যালেন্ডার মুনফেজ।'
     },
     {
-      id: 'm22', gender: 'men', ref: 'VL-6840-SP22',
-      maison: 'Valencour Octa', name: 'Nautilus Horizon 5711',
+      id: 'm22', gender: 'men', ref: 'SN-6840-SP22',
+      maison: 'SEEN Octa', name: 'Nautilus Horizon 5711',
       category: 'Integrated Sport', price: 26800,
       caseDiameter: 40, caseMaterial: 'Satin-Brushed Steel', metalKey: 'steel',
       dialName: 'Olive Khaki Horizontal', dialColor: '#48523d', dialTexture: 'linen',
@@ -367,8 +367,8 @@
       summaryBn: 'বিশ্বের সর্বোচ্চ ডিমান্ডের অলিভ ডায়াল ইন্টিগ্রেটেড লাক্সারি স্পোর্টস ওয়াচ (+২৮.৫% রিটার্ন)।'
     },
     {
-      id: 'm23', gender: 'men', ref: 'VL-7090-DR23',
-      maison: 'Valencour Royale', name: 'Président Day-Date 40 Gold',
+      id: 'm23', gender: 'men', ref: 'SN-7090-DR23',
+      maison: 'SEEN Royale', name: 'Président Day-Date 40 Gold',
       category: 'Dress', price: 31500,
       caseDiameter: 40, caseMaterial: '18k Solid Yellow Gold', metalKey: 'gold',
       dialName: 'Olive Green Sunray', dialColor: '#2d4732', dialTexture: 'sunburst',
@@ -383,8 +383,8 @@
       summaryBn: 'সলিড ১৮ ক্যারেট ইয়েলো গোল্ড প্রেসিডেন্ট ডে-ডেট — এক্সিকিউটিভ ও ওয়েডিংয়ের সেরা চয়েস।'
     },
     {
-      id: 'm24', gender: 'men', ref: 'VL-7350-CH24',
-      maison: 'Valencour Vitesse', name: 'Cosmograph Meteorite Gold',
+      id: 'm24', gender: 'men', ref: 'SN-7350-CH24',
+      maison: 'SEEN Vitesse', name: 'Cosmograph Meteorite Gold',
       category: 'Chronograph', price: 36500,
       caseDiameter: 40, caseMaterial: '18k White Gold', metalKey: 'platinum',
       dialName: 'Gibeon Meteorite Slice', dialColor: '#98a0ab', dialTexture: 'meteorite',
@@ -399,8 +399,8 @@
       summaryBn: 'আসল গিবিয়ন উল্কাপিণ্ড (Meteorite) ডায়াল ও ১৮কে হোয়াইট গোল্ড ক্রোনোগ্রাফ।'
     },
     {
-      id: 'm25', gender: 'men', ref: 'VL-7600-SP25',
-      maison: 'Valencour Octa', name: 'Royal Octagon Rose Gold',
+      id: 'm25', gender: 'men', ref: 'SN-7600-SP25',
+      maison: 'SEEN Octa', name: 'Royal Octagon Rose Gold',
       category: 'Integrated Sport', price: 41200,
       caseDiameter: 41, caseMaterial: '18k 5N Rose Gold', metalKey: 'rosegold',
       dialName: 'Obsidian Grande Tapisserie', dialColor: '#141519', dialTexture: 'tapisserie',
@@ -415,8 +415,8 @@
       summaryBn: 'ফুল ১৮ ক্যারেট রোজ গোল্ড অক্টাগোনাল ব্রেসলেট ও অবসিডিয়ান ট্যাপিসারি ডায়াল।'
     },
     {
-      id: 'm26', gender: 'men', ref: 'VL-7890-CH26',
-      maison: 'Valencour Grande', name: 'Rattrapante Split-Seconds',
+      id: 'm26', gender: 'men', ref: 'SN-7890-CH26',
+      maison: 'SEEN Grande', name: 'Rattrapante Split-Seconds',
       category: 'Chronograph', price: 44800,
       caseDiameter: 41, caseMaterial: '950 Platinum', metalKey: 'platinum',
       dialName: 'Glacier Ice Blue Enamel', dialColor: '#a6c6d8', dialTexture: 'sunburst',
@@ -431,8 +431,8 @@
       summaryBn: '৯৫০ প্ল্যাটিনাম ও গ্লেসিয়ার আইস-ব্লু ডায়ালে স্প্লিট-সেকেন্ডস ক্রোনোগ্রাফ।'
     },
     {
-      id: 'm27', gender: 'men', ref: 'VL-8100-DR27',
-      maison: 'Valencour Royale', name: 'Ice-Blue Platinum 40',
+      id: 'm27', gender: 'men', ref: 'SN-8100-DR27',
+      maison: 'SEEN Royale', name: 'Ice-Blue Platinum 40',
       category: 'Dress', price: 48000,
       caseDiameter: 40, caseMaterial: '950 Solid Platinum', metalKey: 'platinum',
       dialName: 'Signature Ice Blue', dialColor: '#9bc4dc', dialTexture: 'sunburst',
@@ -449,8 +449,8 @@
 
     // --- TIER 4: HAUTE HORLOGERIE & MASTERPIECES ($56,000 – $485,000) ---
     {
-      id: 'm28', gender: 'men', ref: 'VL-8400-SK28',
-      maison: 'Valencour Atelier', name: 'Squelette Openworked Steel',
+      id: 'm28', gender: 'men', ref: 'SN-8400-SK28',
+      maison: 'SEEN Atelier', name: 'Squelette Openworked Steel',
       category: 'Skeleton', price: 56000,
       caseDiameter: 41, caseMaterial: 'Brushed Steel & Titanium', metalKey: 'steel',
       dialName: 'Openworked Anthracite Bridges', dialColor: '#1b1e25', dialTexture: 'skeleton',
@@ -465,8 +465,8 @@
       summaryBn: 'হ্যান্ড-ফিনিশড ওপেনওয়ার্কড স্কেলিটন মেকানিক্যাল মুভমেন্ট — কালেক্টরদের ড্রিম পিস।'
     },
     {
-      id: 'm29', gender: 'men', ref: 'VL-8750-MN29',
-      maison: 'Valencour Grande', name: 'Perpetual Calendar 18k Gold',
+      id: 'm29', gender: 'men', ref: 'SN-8750-MN29',
+      maison: 'SEEN Grande', name: 'Perpetual Calendar 18k Gold',
       category: 'Moonphase', price: 68500,
       caseDiameter: 40, caseMaterial: '18k Rose Gold', metalKey: 'rosegold',
       dialName: 'Bordeaux Grand Feu Enamel', dialColor: '#4c141c', dialTexture: 'fume',
@@ -481,8 +481,8 @@
       summaryBn: '২১০০ সাল পর্যন্ত নিখুঁত পারপেচুয়াল ক্যালেন্ডার, বর্দো এনামেল ও ১৮কে রোজ গোল্ড।'
     },
     {
-      id: 'm30', gender: 'men', ref: 'VL-9010-SK30',
-      maison: 'Valencour Racing Lab', name: 'RM-X01 Carbon Tonneau',
+      id: 'm30', gender: 'men', ref: 'SN-9010-SK30',
+      maison: 'SEEN Racing Lab', name: 'RM-X01 Carbon Tonneau',
       category: 'Skeleton', price: 89000,
       caseDiameter: 43, caseMaterial: 'NTPT Forged Carbon', metalKey: 'ceramic',
       dialName: 'Titanium Skeleton Chassis', dialColor: '#14161a', dialTexture: 'skeleton',
@@ -497,8 +497,8 @@
       summaryBn: 'মাত্র ৩২ গ্রাম ওজনের ফোর্জড কার্বন টোনো স্কেলিটন — সুপারকার ইঞ্জিনিয়ারিং।'
     },
     {
-      id: 'm31', gender: 'men', ref: 'VL-9220-TB31',
-      maison: 'Valencour Atelier', name: 'Tourbillon Souverain Gold',
+      id: 'm31', gender: 'men', ref: 'SN-9220-TB31',
+      maison: 'SEEN Atelier', name: 'Tourbillon Souverain Gold',
       category: 'Tourbillon', price: 118000,
       caseDiameter: 41, caseMaterial: '18k Yellow Gold', metalKey: 'gold',
       dialName: 'Hand-Turned Barleycorn Gold', dialColor: '#c9aa63', dialTexture: 'guilloche',
@@ -513,8 +513,8 @@
       summaryBn: 'হ্যান্ড-টার্নড গোল্ড গিলোশে ও ৬টায় ঘূর্ণায়মান ফ্লাইং ট্যুরবিলন কেজ।'
     },
     {
-      id: 'm32', gender: 'men', ref: 'VL-9450-TB32',
-      maison: 'Valencour Astronomie', name: 'Céleste Sky Chart Platinum',
+      id: 'm32', gender: 'men', ref: 'SN-9450-TB32',
+      maison: 'SEEN Astronomie', name: 'Céleste Sky Chart Platinum',
       category: 'Tourbillon', price: 165000,
       caseDiameter: 43, caseMaterial: '950 Platinum', metalKey: 'platinum',
       dialName: 'Aventurine Geneva Starfield', dialColor: '#0c1630', dialTexture: 'aventurine',
@@ -529,8 +529,8 @@
       summaryBn: 'অ্যাভেনচুরিন তারামণ্ডল স্কাই-চার্ট ও প্ল্যাটিনাম কেস — বছরে মাত্র ২৫টি তৈরি হয়।'
     },
     {
-      id: 'm33', gender: 'men', ref: 'VL-9610-SK33',
-      maison: 'Valencour Racing Lab', name: 'RM-X09 Rose Gold Tourbillon',
+      id: 'm33', gender: 'men', ref: 'SN-9610-SK33',
+      maison: 'SEEN Racing Lab', name: 'RM-X09 Rose Gold Tourbillon',
       category: 'Tourbillon', price: 215000,
       caseDiameter: 43, caseMaterial: '18k Rose Gold & Carbon', metalKey: 'rosegold',
       dialName: 'Suspended Gold Gear Train', dialColor: '#171518', dialTexture: 'skeleton',
@@ -545,8 +545,8 @@
       summaryBn: '১৮কে রোজ গোল্ড টোনো কেব্‌ল-সাসপেন্ডেড স্কেলিটন ট্যুরবিলন — আল্ট্রা রেয়ার।'
     },
     {
-      id: 'm34', gender: 'men', ref: 'VL-9780-TB34',
-      maison: 'Valencour Octa', name: 'Royal Octagon Emerald Baguette',
+      id: 'm34', gender: 'men', ref: 'SN-9780-TB34',
+      maison: 'SEEN Octa', name: 'Royal Octagon Emerald Baguette',
       category: 'Tourbillon', price: 285000,
       caseDiameter: 41, caseMaterial: '18k White Gold & Diamonds', metalKey: 'platinum',
       dialName: 'Smoked Emerald Sunburst', dialColor: '#0c3b29', dialTexture: 'sunburst',
@@ -561,8 +561,8 @@
       summaryBn: '৩২টি ব্যাগেট ভিভিএস১ ডায়মন্ড বেজেল ও স্মোকড এমেরাল্ড ফ্লাইং ট্যুরবিলন।'
     },
     {
-      id: 'm35', gender: 'men', ref: 'VL-9890-TB35',
-      maison: 'Valencour Grande', name: 'Cathedral Minute Repeater',
+      id: 'm35', gender: 'men', ref: 'SN-9890-TB35',
+      maison: 'SEEN Grande', name: 'Cathedral Minute Repeater',
       category: 'Tourbillon', price: 365000,
       caseDiameter: 42, caseMaterial: '950 Platinum Acoustic Case', metalKey: 'platinum',
       dialName: 'Black Grand Feu Enamel', dialColor: '#0b0c10', dialTexture: 'enamel',
@@ -577,8 +577,8 @@
       summaryBn: 'ক্যাথেড্রাল গং মিনিট রিপিটার ও প্ল্যাটিনাম ট্যুরবিলন — জেনেভা অ্যাটেলেয়ার মাস্টারপিস।'
     },
     {
-      id: 'm36', gender: 'men', ref: 'VL-9999-GC36',
-      maison: 'Valencour Grande', name: 'Grandmaster Sapphire Tourbillon',
+      id: 'm36', gender: 'men', ref: 'SN-9999-GC36',
+      maison: 'SEEN Grande', name: 'Grandmaster Sapphire Tourbillon',
       category: 'Tourbillon', price: 485000,
       caseDiameter: 44, caseMaterial: 'Carved Solid Sapphire & 18k Gold', metalKey: 'gold',
       dialName: 'Full Crystal Skeleton & Gold Bridges', dialColor: '#141720', dialTexture: 'skeleton',
@@ -589,16 +589,16 @@
       demandScore: 99, demandLabel: '1 of 5 Worldwide', yoyTrend: '+34.0%', waitlist: 'Private Salon Only',
       occasions: ['investment', 'gala'],
       skinMatch: ['fair', 'ivory', 'olive', 'tan', 'brown', 'deep'],
-      summary: 'Pinnacle flagship of Maison Valencour: 1,400 hours of sapphire machining housing a bi-axial golden tourbillon.',
-      summaryBn: 'মেইসন ভ্যালেনকোরের সর্বোচ্চ ফ্ল্যাগশিপ — বিশ্বে মাত্র ৫টি, ১৪০০ ঘণ্টার হ্যান্ড-ক্র্যাফটেড ট্যুরবিলন।'
+      summary: 'Pinnacle flagship of SEEN Horology by Jayed Jaman Seen: 1,400 hours of sapphire machining housing a bi-axial golden tourbillon.',
+      summaryBn: 'SEEN Horology (Jayed Jaman Seen)-এর সর্বোচ্চ ফ্ল্যাগশিপ — বিশ্বে মাত্র ৫টি, ১৪০০ ঘণ্টার হ্যান্ড-ক্র্যাফটেড ট্যুরবিলন।'
     }
   ];
 
   const WOMENS_WATCHES = [
     // --- TIER 1: ACCESSIBLE COUTURE ($2,200 – $6,800) ---
     {
-      id: 'w01', gender: 'women', ref: 'VL-W101-TK',
-      maison: 'Valencour Pour Elle', name: 'Tank Lumière Petite 28',
+      id: 'w01', gender: 'women', ref: 'SN-W101-TK',
+      maison: 'SEEN Pour Elle', name: 'Tank Lumière Petite 28',
       category: 'Couture Dress', price: 2200,
       caseDiameter: 28, caseMaterial: 'Polished Steel', metalKey: 'steel',
       dialName: 'Silky Silvered Opaline', dialColor: '#f3eee8', dialTexture: 'guilloche',
@@ -613,8 +613,8 @@
       summaryBn: '২৮মিমি এলিগ্যান্ট ট্যাঙ্ক সিলুয়েট, ওপালাইন ডায়াল ও ডাস্টি রোজ লেদার স্ট্র্যাপ।'
     },
     {
-      id: 'w02', gender: 'women', ref: 'VL-W102-ML',
-      maison: 'Valencour Pour Elle', name: 'Aurore Rose Milanese 30',
+      id: 'w02', gender: 'women', ref: 'SN-W102-ML',
+      maison: 'SEEN Pour Elle', name: 'Aurore Rose Milanese 30',
       category: 'Couture Dress', price: 3150,
       caseDiameter: 30, caseMaterial: '18k Rose Gold Vermeil', metalKey: 'rosegold',
       dialName: 'Blush Champagne Sunray', dialColor: '#edd7cb', dialTexture: 'sunburst',
@@ -629,8 +629,8 @@
       summaryBn: 'সিল্কের মতো মসৃণ রোজ গোল্ড মিলানিজ মেশ ও ব্লাশ শ্যাম্পেন ডায়াল।'
     },
     {
-      id: 'w03', gender: 'women', ref: 'VL-W103-MP',
-      maison: 'Valencour Pour Elle', name: 'Perle de Nacre 32',
+      id: 'w03', gender: 'women', ref: 'SN-W103-MP',
+      maison: 'SEEN Pour Elle', name: 'Perle de Nacre 32',
       category: 'Automatic', price: 4450,
       caseDiameter: 32, caseMaterial: 'Polished Steel', metalKey: 'steel',
       dialName: 'Tahitian White Mother-of-Pearl', dialColor: '#f5eff2', dialTexture: 'mop',
@@ -645,8 +645,8 @@
       summaryBn: 'প্রাকৃতিক মাদার-অব-পার্ল ডায়ালে ১০টি ডায়মন্ড ইনডেক্স ও জুবিলি স্টিল ব্রেসলেট।'
     },
     {
-      id: 'w04', gender: 'women', ref: 'VL-W104-OV',
-      maison: 'Valencour Joaillerie', name: 'Baignoire Oval Satin',
+      id: 'w04', gender: 'women', ref: 'SN-W104-OV',
+      maison: 'SEEN Joaillerie', name: 'Baignoire Oval Satin',
       category: 'Couture Dress', price: 5600,
       caseDiameter: 31, caseMaterial: '18k Yellow Gold', metalKey: 'gold',
       dialName: 'Warm Cream Guilloché', dialColor: '#f3eadb', dialTexture: 'guilloche',
@@ -661,8 +661,8 @@
       summaryBn: '১৮কে ইয়েলো গোল্ড ওভাল কেস ও লাক্সারি মিডনাইট সিল্ক স্যাটিন স্ট্র্যাপ।'
     },
     {
-      id: 'w05', gender: 'women', ref: 'VL-W105-CS',
-      maison: 'Valencour Pour Elle', name: 'Coussinet Emerald 33',
+      id: 'w05', gender: 'women', ref: 'SN-W105-CS',
+      maison: 'SEEN Pour Elle', name: 'Coussinet Emerald 33',
       category: 'Automatic', price: 6800,
       caseDiameter: 33, caseMaterial: 'Steel & 18k Rose Gold', metalKey: 'rosegold',
       dialName: 'Velvet Forest Emerald', dialColor: '#124232', dialTexture: 'sunburst',
@@ -679,8 +679,8 @@
 
     // --- TIER 2: PRESTIGE MAISON ($7,900 – $24,500) ---
     {
-      id: 'w06', gender: 'women', ref: 'VL-W201-DJ',
-      maison: 'Valencour Royale', name: 'Lady-Datejust 31 Rolesor',
+      id: 'w06', gender: 'women', ref: 'SN-W201-DJ',
+      maison: 'SEEN Royale', name: 'Lady-Datejust 31 Rolesor',
       category: 'Automatic', price: 7900,
       caseDiameter: 31, caseMaterial: 'Steel & 18k Rose Gold', metalKey: 'rosegold',
       dialName: 'Rosé Sunburst Floral', dialColor: '#deb8ab', dialTexture: 'sunburst',
@@ -695,8 +695,8 @@
       summaryBn: 'লেডি-ডেটজাস্ট ৩১ — ১৮কে রোজ গোল্ড ফ্লুটেড বেজেল ও ডায়মন্ড ইনডেক্স।'
     },
     {
-      id: 'w07', gender: 'women', ref: 'VL-W202-MN',
-      maison: 'Valencour Astronomie', name: 'Rendez-Vous Moonphase',
+      id: 'w07', gender: 'women', ref: 'SN-W202-MN',
+      maison: 'SEEN Astronomie', name: 'Rendez-Vous Moonphase',
       category: 'Moonphase', price: 11800,
       caseDiameter: 34, caseMaterial: '18k Rose Gold', metalKey: 'rosegold',
       dialName: 'Iridescent Pink Mother-of-Pearl', dialColor: '#f2dfe3', dialTexture: 'mop',
@@ -711,8 +711,8 @@
       summaryBn: '৬০টি ব্রিলিয়ান্ট ডায়মন্ড বেজেল ও পিঙ্ক মাদার-অব-পার্ল মুনফেজ।'
     },
     {
-      id: 'w08', gender: 'women', ref: 'VL-W203-TK',
-      maison: 'Valencour Joaillerie', name: 'Panthère 18k Rose Gold',
+      id: 'w08', gender: 'women', ref: 'SN-W203-TK',
+      maison: 'SEEN Joaillerie', name: 'Panthère 18k Rose Gold',
       category: 'Couture Dress', price: 15900,
       caseDiameter: 29, caseMaterial: '18k Solid Rose Gold', metalKey: 'rosegold',
       dialName: 'Ivory Lacquer', dialColor: '#f5efe7', dialTexture: 'enamel',
@@ -727,8 +727,8 @@
       summaryBn: 'সলিড ১৮কে রোজ গোল্ড ও ডায়মন্ড-সেট জুয়েলারি ব্রেসলেট ওয়াচ।'
     },
     {
-      id: 'w09', gender: 'women', ref: 'VL-W204-OC',
-      maison: 'Valencour Octa', name: 'Royal Octagon 34 Diamond',
+      id: 'w09', gender: 'women', ref: 'SN-W204-OC',
+      maison: 'SEEN Octa', name: 'Royal Octagon 34 Diamond',
       category: 'Octagonal', price: 19800,
       caseDiameter: 34, caseMaterial: 'Steel & Brilliant Diamonds', metalKey: 'steel',
       dialName: 'Glacier Silver Tapisserie', dialColor: '#dce3ec', dialTexture: 'tapisserie',
@@ -743,8 +743,8 @@
       summaryBn: '৩৪মিমি অক্টাগোনাল ডায়মন্ড বেজেল ও গ্লেসিয়ার সিলভার ট্যাপিসারি ডায়াল।'
     },
     {
-      id: 'w10', gender: 'women', ref: 'VL-W205-MN',
-      maison: 'Valencour Astronomie', name: 'Étoile Aventurine 35',
+      id: 'w10', gender: 'women', ref: 'SN-W205-MN',
+      maison: 'SEEN Astronomie', name: 'Étoile Aventurine 35',
       category: 'Moonphase', price: 24500,
       caseDiameter: 35, caseMaterial: '18k White Gold', metalKey: 'platinum',
       dialName: 'Midnight Starlight Aventurine', dialColor: '#0e1938', dialTexture: 'aventurine',
@@ -761,8 +761,8 @@
 
     // --- TIER 3: HAUTE JOAILLERIE ($29,000 – $295,000) ---
     {
-      id: 'w11', gender: 'women', ref: 'VL-W301-OC',
-      maison: 'Valencour Octa', name: 'Nautilus Dame Rose Gold',
+      id: 'w11', gender: 'women', ref: 'SN-W301-OC',
+      maison: 'SEEN Octa', name: 'Nautilus Dame Rose Gold',
       category: 'Octagonal', price: 36500,
       caseDiameter: 35, caseMaterial: '18k Solid Rose Gold', metalKey: 'rosegold',
       dialName: 'Silvery Opaline Wave', dialColor: '#eee7df', dialTexture: 'linen',
@@ -777,8 +777,8 @@
       summaryBn: '৫৬টি ডায়মন্ড বেজেল ও সলিড ১৮কে রোজ গোল্ড নটিলাস ডেম — বিরল ইনভেস্টমেন্ট পিস।'
     },
     {
-      id: 'w12', gender: 'women', ref: 'VL-W302-HJ',
-      maison: 'Valencour Joaillerie', name: 'Serpentina Gold Cuff Watch',
+      id: 'w12', gender: 'women', ref: 'SN-W302-HJ',
+      maison: 'SEEN Joaillerie', name: 'Serpentina Gold Cuff Watch',
       category: 'High Jewelry', price: 54000,
       caseDiameter: 30, caseMaterial: '18k Yellow Gold & Diamonds', metalKey: 'gold',
       dialName: 'Champagne Pavé Pearl', dialColor: '#e8d4a6', dialTexture: 'mop',
@@ -793,8 +793,8 @@
       summaryBn: '৩.৪ ক্যারেট ডায়মন্ড ও ১৮কে ইয়েলো গোল্ড রেড-কার্পেট জুয়েলারি কাফ ঘড়ি।'
     },
     {
-      id: 'w13', gender: 'women', ref: 'VL-W303-HJ',
-      maison: 'Valencour Joaillerie', name: 'Impératrice Ruby & Pearl',
+      id: 'w13', gender: 'women', ref: 'SN-W303-HJ',
+      maison: 'SEEN Joaillerie', name: 'Impératrice Ruby & Pearl',
       category: 'High Jewelry', price: 88000,
       caseDiameter: 34, caseMaterial: '18k Rose Gold & Rubies', metalKey: 'rosegold',
       dialName: 'Crimson Silk Guilloché', dialColor: '#6d1624', dialTexture: 'guilloche',
@@ -809,8 +809,8 @@
       summaryBn: 'ব্রাইডাল ও গালা ইভেন্টের জন্য ক্রিমসন গিলোশে ও ফুল ডায়মন্ড রোজ গোল্ড।'
     },
     {
-      id: 'w14', gender: 'women', ref: 'VL-W304-TB',
-      maison: 'Valencour Atelier', name: 'Céleste Flying Tourbillon 36',
+      id: 'w14', gender: 'women', ref: 'SN-W304-TB',
+      maison: 'SEEN Atelier', name: 'Céleste Flying Tourbillon 36',
       category: 'High Jewelry', price: 158000,
       caseDiameter: 36, caseMaterial: '18k White Gold & Diamonds', metalKey: 'platinum',
       dialName: 'Snow-Set Diamond & Pearl', dialColor: '#dde5f0', dialTexture: 'mop',
@@ -825,8 +825,8 @@
       summaryBn: 'নারীদের জন্য বিরল ফ্লাইং ট্যুরবিলন ও ৪.৮ ক্যারেট স্নো-সেট ডায়মন্ড মাস্টারপিস।'
     },
     {
-      id: 'w15', gender: 'women', ref: 'VL-W305-GJ',
-      maison: 'Valencour Joaillerie', name: 'Reine de Genève Full Baguette',
+      id: 'w15', gender: 'women', ref: 'SN-W305-GJ',
+      maison: 'SEEN Joaillerie', name: 'Reine de Genève Full Baguette',
       category: 'High Jewelry', price: 295000,
       caseDiameter: 35, caseMaterial: '950 Platinum • 18.6ct VVS1', metalKey: 'platinum',
       dialName: 'Invisible-Set Diamond Pavé', dialColor: '#eef2f7', dialTexture: 'guilloche',
