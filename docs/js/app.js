@@ -43,48 +43,25 @@
 
   const I18N = {
     en: {
-      womenEyebrow: 'POUR ELLE • LEFT GALLERY',
+      womenEyebrow: 'POUR ELLE • WOMEN’S GALLERY',
       womenTitle: 'Women’s Haute Joaillerie',
       womenSub: 'Luminous 18k rose gold, iridescent mother-of-pearl, and VVS1 diamond timepieces curated by Jayed Jaman Seen.',
       womenCta: 'Enter Women’s Boutique',
-      menEyebrow: 'POUR LUI • RIGHT GALLERY',
+      menEyebrow: 'POUR LUI • MEN’S GALLERY',
       menTitle: 'Men’s Haute Horlogerie',
       menSub: 'Precision chronographs, ceramic divers, octagonal icons, and hand-finished flying tourbillons in USD.',
       menCta: 'Enter Men’s Boutique',
-      centerMockupTitle: 'Wrist Mockup',
-      centerMockupSub: 'Realistic Hand Try-On',
-      aiConcierge: 'AI Watch API',
+      centerMockupTitle: 'Mockup',
+      centerMockupSub: 'Real-Hand Try-On',
+      aiConcierge: 'Ask AI',
       adminStudio: 'Admin',
-      bag: 'Bag',
       tryOnWrist: 'Try on Hand',
-      addToBag: 'Add to Bag',
+      reservePiece: 'Reserve',
       sortLowHigh: 'Price: Low to High ($)',
       sortHighLow: 'Price: High to Low ($)',
       sortDemand: 'Highest Market Demand',
       allStyles: 'All Pieces',
-      heroSearchPlaceholder: 'Ask AI: "High-demand watch under $15k" or বাংলা...'
-    },
-    bn: {
-      womenEyebrow: 'মেয়েদের কালেকশন • বাম গ্যালারি',
-      womenTitle: 'মেয়েদের লাক্সারি ঘড়ি',
-      womenSub: '১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল এবং ভিভিএস১ ডায়মন্ড খচিত অভিজাত নারীদের লাক্সারি ঘড়ির সম্ভার।',
-      womenCta: 'মেয়েদের কালেকশন দেখুন',
-      menEyebrow: 'ছেলেদের কালেকশন • ডান গ্যালারি',
-      menTitle: 'ছেলেদের লাক্সারি ঘড়ি',
-      menSub: 'সুইস ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল আইকন এবং বিরল ফ্লাইং ট্যুরবিলন — এক্সক্লুসিভ লাক্সারি ঘড়ির কালেকশন।',
-      menCta: 'ছেলেদের কালেকশন দেখুন',
-      centerMockupTitle: 'মকআপ স্টুডিও',
-      centerMockupSub: 'রিয়েলিস্টিক হাতে দেখুন',
-      aiConcierge: 'এআই সার্চ API',
-      adminStudio: 'অ্যাডমিন',
-      bag: 'ব্যাগ',
-      tryOnWrist: 'হাতে বসান',
-      addToBag: 'ব্যাগে যোগ',
-      sortLowHigh: 'দাম: কম → বেশি ($)',
-      sortHighLow: 'দাম: বেশি → কম ($)',
-      sortDemand: 'সর্বোচ্চ ডিমান্ড',
-      allStyles: 'সব ঘড়ি',
-      heroSearchPlaceholder: 'AI কে বলুন: "$15,000 এর মধ্যে হাই ডিমান্ড ঘড়ি"...'
+      heroSearchPlaceholder: 'Ask AI: "High-demand luxury watch under $15k"...'
     }
   };
 
@@ -98,7 +75,7 @@
 
   const state = {
     route: parseRoute(),
-    lang: loadStorage('vl_lang', 'en'),
+    lang: 'en',
     filters: { category: 'All', metal: 'All', sort: 'price_asc', search: '', maxPrice: 500000 },
     bag: loadStorage('vl_bag', []),
     wishlist: loadStorage('vl_wishlist', []),
@@ -443,8 +420,23 @@
     </svg>`;
   }
 
+  function aiOrbLogoSvg(size = 24) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <path d="M14 2.5L16.7 10.1L24.5 13L16.7 15.9L14 23.5L11.3 15.9L3.5 13L11.3 10.1L14 2.5Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>
+      <circle cx="22" cy="6" r="1.6" fill="currentColor"/>
+      <circle cx="6.2" cy="21.5" r="1.2" fill="currentColor" opacity="0.8"/>
+    </svg>`;
+  }
+
+  function adminIconSvg(size = 16) {
+    return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3.2"/>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+    </svg>`;
+  }
+
   // =========================================================================
-  // ACTIVE LIVE HOROLOGY PULSE BAR (LIVE DHAKA & GENEVA CLOCKS + DEMAND TICKER)
+  // ACTIVE LIVE HOROLOGY PULSE BAR (SYMMETRICALLY ALIGNED DHAKA & GENEVA CLOCKS)
   // =========================================================================
   function formatCityTime(timeZone) {
     try {
@@ -472,17 +464,19 @@
 
   function getPulseTickerText(w) {
     if (!w) return '';
-    const tag = w.isCustomAdmin ? 'NEW ADMIN DROP' : `DEMAND ${w.demandScore}/100`;
-    return `${tag} • ${w.name} (${formatUSD(w.price)}, ${w.yoyTrend}) — Tap to Try on Hand →`;
+    const tag = w.isCustomAdmin ? 'NEW DROP' : `DEMAND ${w.demandScore}/100`;
+    return `${tag} • ${w.name} (${formatUSD(w.price)}, ${w.yoyTrend}) — Try on Hand →`;
   }
 
   function renderLivePulseBar() {
     const pulseList = getPulseWatches();
     const w = pulseList[state.pulseTickerIdx % pulseList.length] || CAT.ALL_WATCHES[0];
     return `
-      <div class="live-pulse-bar" role="region" aria-label="Live Horology Pulse">
+      <div class="live-pulse-bar" role="region" aria-label="Live Horology Time">
         <div class="live-pulse-group">
-          <span><span class="live-dot"></span>DHAKA <strong id="liveClockDhaka" class="mono">${formatCityTime('Asia/Dhaka')}</strong></span>
+          <span class="live-dot" aria-hidden="true"></span>
+          <span>DHAKA <strong id="liveClockDhaka" class="mono">${formatCityTime('Asia/Dhaka')}</strong></span>
+          <span class="live-clock-inline-sep" aria-hidden="true">|</span>
           <span>GENÈVE <strong id="liveClockGeneva" class="mono">${formatCityTime('Europe/Zurich')}</strong></span>
         </div>
         ${w ? `
@@ -507,8 +501,10 @@
       if (dEl) dEl.textContent = dhaka;
       const gEl = document.getElementById('liveClockGeneva');
       if (gEl) gEl.textContent = geneva;
-      const lEl = document.getElementById('landingClockBadge');
-      if (lEl) lEl.textContent = `DHK ${dhaka} • GVA ${geneva}`;
+      const ldEl = document.getElementById('landingClockDhaka');
+      if (ldEl) ldEl.textContent = dhaka;
+      const lgEl = document.getElementById('landingClockGeneva');
+      if (lgEl) lgEl.textContent = geneva;
 
       if (tickCount % 5 === 0) {
         const pulseList = getPulseWatches();
@@ -525,15 +521,12 @@
   }
 
   // =========================================================================
-  // SHARED STICKY BOUTIQUE HEADER (CENTER ICON = MOCKUP ON EVERY PAGE)
+  // SHARED STICKY BOUTIQUE HEADER (MINIMAL 3-COLUMN: BRAND | MOCKUP | WOMEN/MEN)
   // =========================================================================
   function renderSharedHeader() {
     const isWomen = state.route === 'women';
     const isMen = state.route === 'men';
     const isMockup = state.route === 'mockup';
-    const isAdmin = state.route === 'admin';
-    const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
-    const wishCount = state.wishlist.length;
 
     return `
       ${renderLivePulseBar()}
@@ -548,15 +541,11 @@
               </span>
             </span>
           </button>
-          <nav class="world-switcher" aria-label="Switch Men or Women Collection">
-            <button id="switchWomenTab" class="world-tab ${isWomen ? 'active' : ''}" data-action="go-women">${t('switchWomen')}</button>
-            <button id="switchMenTab" class="world-tab ${isMen ? 'active' : ''}" data-action="go-men">${t('switchMen')}</button>
-          </nav>
         </div>
 
         <!-- EXACT CENTER ICON ON EVERY PAGE: FULL-PAGE REALISTIC WRIST MOCKUP -->
-        <button id="headerCenterMockupBtn" class="header-center-mockup" style="${isMockup ? 'background:var(--accent);color:var(--accent-ink);' : ''}" data-action="open-mockup" title="Open Full-Page Realistic Wrist Mockup">
-          <span class="mockup-orb" style="${isMockup ? 'background:var(--accent-ink);color:var(--accent);' : ''}">${wristIconSvg(20)}</span>
+        <button id="headerCenterMockupBtn" class="header-center-mockup" style="${isMockup ? 'background:var(--accent);color:var(--accent-ink);' : ''}" data-action="open-mockup" title="Open Realistic Wrist Mockup">
+          <span class="mockup-orb" style="${isMockup ? 'background:var(--accent-ink);color:var(--accent);' : ''}">${wristIconSvg(19)}</span>
           <span class="mockup-meta">
             <span class="mockup-title">${t('centerMockupTitle')}</span>
             <span class="mockup-sub">${t('centerMockupSub')}</span>
@@ -564,21 +553,10 @@
         </button>
 
         <div class="header-right">
-          <button id="headerAdminBtn" class="nav-icon-btn admin-trigger ${isAdmin ? 'active' : ''}" data-action="go-admin" title="Open Auto-Scan Admin Panel">
-            ✦ <span>${t('adminStudio')}</span>
-          </button>
-          <button id="headerAiBtn" class="nav-icon-btn ai-trigger" data-action="open-ai">
-            ${sparkleIconSvg(14)} <span>${t('aiConcierge')}</span>
-          </button>
-          <button id="headerLangBtn" class="nav-icon-btn" data-action="toggle-lang">
-            ${state.lang === 'en' ? 'বাংলা' : 'EN'}
-          </button>
-          <button id="headerVaultBtn" class="nav-icon-btn" data-action="open-vault" title="Saved Vault">
-            ♥ <span class="badge-count">${wishCount}</span>
-          </button>
-          <button id="headerBagBtn" class="nav-icon-btn" data-action="open-bag">
-            ${t('bag')} <span class="badge-count">${bagCount}</span>
-          </button>
+          <nav class="world-switcher" aria-label="Switch Men or Women Collection">
+            <button id="switchWomenTab" class="world-tab ${isWomen ? 'active' : ''}" data-action="go-women">Women (${CAT.WOMENS_WATCHES.length})</button>
+            <button id="switchMenTab" class="world-tab ${isMen ? 'active' : ''}" data-action="go-men">Men (${CAT.MENS_WATCHES.length})</button>
+          </nav>
         </div>
       </header>
     `;
@@ -602,11 +580,9 @@
   }
 
   // =========================================================================
-  // VIEW 1: DUAL-PAGE LANDING (PAGE 1: SPLIT SCREEN  |  PAGE 2: SEEN DETAILS & STYLISH GALLERY)
+  // VIEW 1: DUAL-PAGE LANDING (PAGE 1: SPLIT SCREEN  |  PAGE 2: SEEN DETAILS & GALLERY)
   // =========================================================================
   function renderLanding() {
-    const bagCount = state.bag.reduce((s, x) => s + x.qty, 0);
-    const bn = state.lang === 'bn';
     const b = getBrand();
 
     const menBounds = getPriceBounds(CAT.MENS_WATCHES);
@@ -624,36 +600,33 @@
     return `
       <!-- LANDING PAGE 1: ICONIC 50/50 SPLIT SCREEN -->
       <main class="landing-view" id="landingView">
-        <header class="landing-topbar">
+        <header class="landing-topbar" id="landingTopbar">
           <div class="brand-crest">
             <div class="brand-crest-row">
-              ${renderBrandLogo(42)}
+              ${renderBrandLogo(38)}
               <div class="brand-crest-text">
                 <span class="wordmark">${escapeHtml(b.brandName)}</span>
                 <span class="submark">${escapeHtml(b.submark)}</span>
               </div>
             </div>
           </div>
+
           <div class="landing-actions">
-            <span class="glass-pill-btn mono" style="cursor:default;pointer-events:none;font-size:0.66rem;letter-spacing:0.08em;">
-              <span class="live-dot"></span><span id="landingClockBadge">DHK ${formatCityTime('Asia/Dhaka')} • GVA ${formatCityTime('Europe/Zurich')}</span>
-            </span>
-            <button id="landingAdminBtn" class="glass-pill-btn" data-action="go-admin" style="border-color:rgba(227,194,125,0.65);color:#f0d28c;">
-              ✦ <span>${t('adminStudio')}</span>
-            </button>
-            <button id="landingAiBtn" class="glass-pill-btn" data-action="open-ai">
-              ${sparkleIconSvg(14)} <span>${t('aiConcierge')}</span>
-            </button>
-            <button id="landingLangBtn" class="glass-pill-btn" data-action="toggle-lang">
-              ${state.lang === 'en' ? 'বাংলা' : 'EN'}
-            </button>
-            <button id="landingBagBtn" class="glass-pill-btn" data-action="open-bag">
-              ${t('bag')} (${bagCount})
-            </button>
+            <div class="live-clock-pill" role="status" aria-label="Live Dhaka and Geneva Time">
+              <div class="live-clock-unit">
+                <span class="lc-city"><span class="live-dot" aria-hidden="true"></span>DHAKA</span>
+                <span id="landingClockDhaka" class="lc-time">${formatCityTime('Asia/Dhaka')}</span>
+              </div>
+              <span class="live-clock-divider" aria-hidden="true"></span>
+              <div class="live-clock-unit">
+                <span class="lc-city">GENÈVE</span>
+                <span id="landingClockGeneva" class="lc-time">${formatCityTime('Europe/Zurich')}</span>
+              </div>
+            </div>
           </div>
         </header>
 
-        <!-- LEFT HALF: WOMEN'S LUXURY WATCHES -->
+        <!-- LEFT / TOP HALF: WOMEN'S LUXURY WATCHES -->
         <section id="splitWomenPane" class="split-pane split-women" data-action="go-women" role="button" tabindex="0">
           <div class="split-bg"></div>
           <div class="split-content">
@@ -668,7 +641,7 @@
           </div>
         </section>
 
-        <!-- RIGHT HALF: MEN'S LUXURY WATCHES -->
+        <!-- RIGHT / BOTTOM HALF: MEN'S LUXURY WATCHES -->
         <section id="splitMenPane" class="split-pane split-men" data-action="go-men" role="button" tabindex="0">
           <div class="split-bg"></div>
           <div class="split-content">
@@ -683,18 +656,23 @@
           </div>
         </section>
 
-        <!-- EXACT CENTER WRIST MOCKUP MEDALLION -->
-        <div class="landing-center-medallion">
-          <button id="landingCenterMockupBtn" class="medallion-btn" data-action="open-mockup" title="Open Realistic Wrist Mockup Studio">
-            ${wristIconSvg(36)}
-            <span style="font-size:0.62rem;letter-spacing:0.18em;text-transform:uppercase;margin-top:4px;font-weight:600;">MOCKUP</span>
+        <!-- ANIMATED CENTER WRIST MOCKUP MEDALLION (GLIDES TO TOP-CENTER ON SCROLL & RETURNS TO CENTER AT TOP!) -->
+        <div id="landingMockupMedallion" class="landing-center-medallion">
+          <button id="landingCenterMockupBtn" class="medallion-btn" data-action="open-mockup" aria-label="Open Realistic Wrist Mockup Studio" title="Open Realistic Wrist Mockup Studio">
+            <span class="medallion-orbit-outer" aria-hidden="true"></span>
+            <span class="medallion-orbit-inner" aria-hidden="true"></span>
+            <span class="medallion-sheen-clip" aria-hidden="true"><span class="medallion-sheen"></span></span>
+            <span class="medallion-core">
+              ${wristIconSvg(34)}
+              <span class="medallion-word">MOCKUP</span>
+            </span>
           </button>
-          <span class="medallion-label">${t('centerMockupTitle')} • ${t('centerMockupSub')}</span>
+          <span id="landingMedallionLabel" class="medallion-label">WRIST MOCKUP • TRY ON HAND</span>
         </div>
 
-        <!-- SCROLL DOWN CUE TO LANDING PAGE 2 (BRAND DETAILS & STYLISH GALLERY) -->
+        <!-- SCROLL DOWN CUE TO LANDING PAGE 2 -->
         <button id="landingScrollCueBtn" class="landing-scroll-cue" data-action="scroll-landing-details">
-          <span>${bn ? `নিচে ${b.brandName} ও ঘড়ির গ্যালারি দেখুন` : `Explore ${b.brandName} & Watch Gallery`}</span>
+          <span>Explore ${escapeHtml(b.brandName)} & Gallery</span>
           <span>↓</span>
         </button>
       </main>
@@ -705,37 +683,34 @@
         <section class="landing-section-wrap scroll-reveal">
           <div class="maison-details-grid">
             <div>
-              <div class="hero-kicker">${bn ? `${escapeHtml(b.brandName)} • ফাউন্ডার: ${escapeHtml(b.founder)}` : `${escapeHtml(b.brandName)} • FOUNDED BY ${escapeHtml(b.founder).toUpperCase()}`}</div>
-              <h2 class="maison-details-title">${bn ? `${escapeHtml(b.founder)}-এর দুটি অভিজাত ঘড়ির দুনিয়া` : 'Two Distinct Worlds. One Bespoke Horology Vision.'}</h2>
+              <div class="hero-kicker">${escapeHtml(b.brandName)} • FOUNDED BY ${escapeHtml(b.founder).toUpperCase()}</div>
+              <h2 class="maison-details-title">Two Distinct Worlds. One Bespoke Horology Vision.</h2>
               <p class="maison-details-copy">
-                ${bn
-                  ? `${escapeHtml(b.founder)}-এর নিজস্ব লাক্সারি ঘড়ির ব্র্যান্ড ${escapeHtml(b.brandName)}-এ স্বাগতম। বাম গ্যালারিতে নারীদের জন্য রয়েছে ১৮ ক্যারেট রোজ গোল্ড, মাদার-অব-পার্ল ও ভিভিএস১ ডায়মন্ড খচিত ${CAT.WOMENS_WATCHES.length}টি হাই-জুয়েলারি ঘড়ি; আর ডান গ্যালারিতে পুরুষদের জন্য রয়েছে ক্রোনোগ্রাফ, ডাইভার, অক্টাগোনাল স্পোর্টস ও ফ্লাইং ট্যুরবিলনসহ ${CAT.MENS_WATCHES.length}টি লাক্সারি ঘড়ি। সাথে থাকছে রিয়েল মানুষের হাতে ট্রানজিশনাল মকআপ, AI অটো-স্ক্যান অ্যাডমিন প্যানেল এবং বাংলা-ইংরেজি ডিমান্ড কনসিয়ার্জ।`
-                  : `Curated under the signature crest of ${escapeHtml(b.founder)}, ${escapeHtml(b.brandName)} unites luminous Haute Joaillerie for Women with architectural Haute Horlogerie for Men. Every piece is priced transparently in USD ($), tracked with live collector demand, fitted live on photorealistic hands, and expandable anytime via our AI Auto-Scan Admin Studio.`}
+                Curated under the signature crest of ${escapeHtml(b.founder)}, ${escapeHtml(b.brandName)} unites luminous Haute Joaillerie for Women with architectural Haute Horlogerie for Men. Every timepiece is priced transparently in USD ($), tracked with live collector demand, and fitted seamlessly onto photorealistic hands.
               </p>
-              <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'রিয়েল হাতে ট্রানজিশন মকআপ' : 'Launch Real-Hand Mockup'}</button>
-                <button class="btn-secondary" data-action="go-admin" style="border-color:var(--accent);color:var(--accent);">✦ ${bn ? 'অ্যাডমিন অটো-স্ক্যান প্যানেল' : 'Admin Auto-Scan Panel'}</button>
-                <button class="btn-secondary" data-action="go-men">${t('switchMen')}</button>
-                <button class="btn-secondary" data-action="go-women">${t('switchWomen')}</button>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} Launch Real-Hand Mockup</button>
+                <button class="btn-secondary" data-action="go-men">Men’s (${CAT.MENS_WATCHES.length})</button>
+                <button class="btn-secondary" data-action="go-women">Women’s (${CAT.WOMENS_WATCHES.length})</button>
               </div>
             </div>
 
             <div class="maison-stats-grid">
               <div class="maison-stat-box">
                 <span class="stat-num">${CAT.ALL_WATCHES.length}</span>
-                <span class="stat-lbl">${bn ? 'এক্সক্লুসিভ লাক্সারি ঘড়ি' : 'Curated Luxury Pieces'}</span>
+                <span class="stat-lbl">Curated Luxury Pieces</span>
               </div>
               <div class="maison-stat-box">
                 <span class="stat-num">${realPhotoTotal}</span>
-                <span class="stat-lbl">${bn ? 'রিয়েল স্টুডিও ফটো ঘড়ি' : 'Real Studio Photo Watches'}</span>
+                <span class="stat-lbl">Real Studio Photo Watches</span>
               </div>
               <div class="maison-stat-box">
                 <span class="stat-num">$${Math.round(allBounds.min / 100) / 10}k–$${Math.round(allBounds.max / 1000)}k</span>
-                <span class="stat-lbl">${bn ? 'ডলারে প্রাইস রেঞ্জ' : 'Full USD Spectrum'}</span>
+                <span class="stat-lbl">Full USD Spectrum</span>
               </div>
               <div class="maison-stat-box">
                 <span class="stat-num">100%</span>
-                <span class="stat-lbl">${bn ? 'অটো-স্ক্যান ও রিয়েল হ্যান্ড ফিট' : 'Auto-Scan & Real-Hand Fit'}</span>
+                <span class="stat-lbl">Real-Hand Wrist Fit</span>
               </div>
             </div>
           </div>
@@ -745,10 +720,10 @@
         <section class="landing-section-wrap scroll-reveal">
           <div class="signature-header-row">
             <div>
-              <div class="hero-kicker">${bn ? 'স্টুডিও ফটোগ্রাফি গ্যালারি' : `${escapeHtml(b.dialWordmark)} ATELIER MACRO PHOTOGRAPHY`}</div>
-              <h2 class="maison-details-title" style="margin:6px 0 0;">${bn ? 'লাক্সারি ঘড়ির ক্লোজ-আপ ক্রাফটসম্যানশিপ' : 'Studio Photography & Micro-Engineering'}</h2>
+              <div class="hero-kicker">${escapeHtml(b.dialWordmark)} ATELIER MACRO PHOTOGRAPHY</div>
+              <h2 class="maison-details-title" style="margin:6px 0 0;">Studio Photography & Micro-Engineering</h2>
             </div>
-            <button class="btn-secondary" data-action="open-mockup">${bn ? 'হাতে পরে দেখুন →' : 'Try Any Watch on Real Hand →'}</button>
+            <button class="btn-secondary" data-action="open-mockup">Try Any Watch on Real Hand →</button>
           </div>
 
           <div class="editorial-mosaic">
@@ -808,17 +783,17 @@
           </div>
         </section>
 
-        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY (REAL-PHOTO & ADMIN-UPLOADED MASTERPIECES) -->
+        <!-- PART 2C: STYLISH SIGNATURE WATCH PEDESTAL GALLERY -->
         <section class="landing-section-wrap scroll-reveal">
           <div class="signature-header-row">
             <div>
-              <div class="hero-kicker">${bn ? 'সিগনেচার কালেকশন শোকেস' : `${escapeHtml(b.brandName)} SIGNATURE MASTERPIECES`}</div>
-              <h2 class="maison-details-title" style="margin:6px 0 0;">${bn ? 'সবচেয়ে জনপ্রিয় ও হাই-ডিমান্ড লাক্সারি ঘড়ি' : 'Iconic Men’s & Women’s Editions in USD'}</h2>
+              <div class="hero-kicker">${escapeHtml(b.brandName)} SIGNATURE MASTERPIECES</div>
+              <h2 class="maison-details-title" style="margin:6px 0 0;">Iconic Men’s & Women’s Editions in USD</h2>
             </div>
             <div class="world-switcher">
-              <button class="world-tab ${state.landingGalleryFilter === 'all' ? 'active' : ''}" data-action="landing-sig-filter" data-val="all">${bn ? `সব (${allSigs.length})` : `All (${allSigs.length})`}</button>
-              <button class="world-tab ${state.landingGalleryFilter === 'men' ? 'active' : ''}" data-action="landing-sig-filter" data-val="men">${bn ? `ছেলেদের (${menSigCount})` : `Pour Lui (${menSigCount})`}</button>
-              <button class="world-tab ${state.landingGalleryFilter === 'women' ? 'active' : ''}" data-action="landing-sig-filter" data-val="women">${bn ? `মেয়েদের (${womenSigCount})` : `Pour Elle (${womenSigCount})`}</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'all' ? 'active' : ''}" data-action="landing-sig-filter" data-val="all">All (${allSigs.length})</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'men' ? 'active' : ''}" data-action="landing-sig-filter" data-val="men">Men (${menSigCount})</button>
+              <button class="world-tab ${state.landingGalleryFilter === 'women' ? 'active' : ''}" data-action="landing-sig-filter" data-val="women">Women (${womenSigCount})</button>
             </div>
           </div>
 
@@ -850,43 +825,42 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:34px;">
-            <button class="btn-primary" data-action="go-men">${bn ? `ছেলেদের সম্পূর্ণ ${CAT.MENS_WATCHES.length}টি ঘড়ি দেখুন →` : `View All ${CAT.MENS_WATCHES.length} Men’s Watches →`}</button>
-            <button class="btn-secondary" data-action="go-women">${bn ? `মেয়েদের সম্পূর্ণ ${CAT.WOMENS_WATCHES.length}টি ঘড়ি দেখুন →` : `View All ${CAT.WOMENS_WATCHES.length} Women’s Watches →`}</button>
+            <button class="btn-primary" data-action="go-men">View All ${CAT.MENS_WATCHES.length} Men’s Watches →</button>
+            <button class="btn-secondary" data-action="go-women">View All ${CAT.WOMENS_WATCHES.length} Women’s Watches →</button>
           </div>
         </section>
 
-        <!-- PART 2D: REAL-HAND MOCKUP, ADMIN AUTO-SCAN & LIVE AI WATCH CONCIERGE SPOTLIGHT -->
+        <!-- PART 2D: REAL-HAND MOCKUP & AI CONCIERGE SPOTLIGHT -->
         <section class="landing-section-wrap scroll-reveal" style="padding-bottom:76px;">
           <div class="experience-duo-grid">
             <div class="experience-box">
               <div>
-                <div class="hero-kicker">${bn ? 'রিয়েল হ্যান্ড মকআপ ও অটো-স্ক্যান অ্যাডমিন' : 'REAL-HAND MOCKUP & AUTO-SCAN ADMIN'}</div>
-                <h3 class="serif" style="font-size:1.85rem;margin:6px 0 8px;line-height:1.12;">${bn ? 'হাতে অটো ট্রানজিশন + যেকোনো ঘড়ি আপলোড করুন' : 'Live Transitional Fitting & Instant Photo Scanner'}</h3>
-                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 16px;">${bn ? 'যেকোনো বডি কালারে আসল ছেলে ও মেয়ের হাতে ঘড়িগুলো অটোমেটিক বসতে দেখুন — অথবা অ্যাডমিন প্যানেলে নতুন ঘড়ির ছবি দিয়ে অটো-স্ক্যান করে সরাসরি শপে যোগ করুন।' : `Preview all ${CAT.ALL_WATCHES.length} watches landing seamlessly onto real Men’s & Women’s hands — or open your Founder Admin Studio to auto-scan and publish new watch photos in seconds.`}</p>
+                <div class="hero-kicker">PHOTOREALISTIC WRIST STUDIO</div>
+                <h3 class="serif" style="font-size:1.75rem;margin:6px 0 8px;line-height:1.12;">Live Transitional Fitting on Real Hands</h3>
+                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 16px;">Preview all ${CAT.ALL_WATCHES.length} watches landing seamlessly onto real Men’s & Women’s hands with live skin-tone grading, pointer-parallax light reflections, and bespoke customization.</p>
               </div>
               <img class="experience-thumb" src="./images/men-wrist-tan.jpg" alt="Photorealistic Human Wrist Studio" />
               <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} ${bn ? 'মকআপ স্টুডিও চালু করুন →' : 'Open Realistic Wrist Mockup →'}</button>
-                <button class="btn-secondary" data-action="go-admin">✦ ${bn ? 'অ্যাডমিন প্যানেল' : 'Open Admin Panel'}</button>
+                <button class="btn-primary" data-action="open-mockup">${wristIconSvg(16)} Open Realistic Wrist Mockup →</button>
               </div>
             </div>
 
             <div class="experience-box">
               <div>
-                <div class="hero-kicker">${bn ? 'এআই ওয়াচ ও ডিমান্ড এপিআই' : 'AI HOROLOGY CONCIERGE API'}</div>
-                <h3 class="serif" style="font-size:1.85rem;margin:6px 0 8px;line-height:1.12;">${bn ? 'পছন্দ ও মার্কেট ডিমান্ড অনুযায়ী স্মার্ট সার্চ' : 'Discover High-Demand Pieces Instantly'}</h3>
-                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 18px;">${bn ? 'আপনার বাজেট ($), উপলক্ষ বা কোন ঘড়ির মার্কেট ডিমান্ড সবচেয়ে বেশি — বাংলা বা English-এ লিখে সার্চ করুন। আমাদের AI API সাথে সাথে ম্যাচিং ঘড়ির কার্ড খুঁজে দেবে।' : 'Ask in English or বাংলা about USD budgets, skin-tone contrast, collector waitlists, or YoY appreciation. Powered by our live REST AI endpoint POST /api/ai/watch-search.'}</p>
+                <div class="hero-kicker">SEEN AI CONCIERGE</div>
+                <h3 class="serif" style="font-size:1.75rem;margin:6px 0 8px;line-height:1.12;">Discover High-Demand Pieces Instantly</h3>
+                <p style="color:#a6a097;font-size:0.88rem;margin:0 0 18px;">Search by USD budget, skin-tone contrast, collector waitlists, or YoY appreciation — tap the floating circular AI orb anytime from any page.</p>
               </div>
 
               <form class="hero-ai-bar" id="landingAiForm" style="max-width:none;">
                 ${sparkleIconSvg(16)}
                 <input id="landingAiInput" type="text" placeholder="${t('heroSearchPlaceholder')}" />
-                <button type="submit" class="btn-primary">${bn ? 'সার্চ' : 'Search'}</button>
+                <button type="submit" class="btn-primary">Search</button>
               </form>
 
               <div class="ai-quick-prompts">
-                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="আমার বাজেট $15,000 এর মধ্যে সবচেয়ে হাই ডিমান্ড ছেলেদের ঘড়ি দেখাও">🇧🇩 $15k হাই ডিমান্ড (ছেলে)</button>
-                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="মেয়েদের জন্য রোজ গোল্ড ডায়মন্ড ঘড়ি $20,000 এর নিচে">🇧🇩 রোজ গোল্ড ডায়মন্ড (মেয়ে)</button>
+                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="Highest demand men watch under $15,000">High Demand Under $15k</button>
+                <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="Women rose gold diamond watch under $20,000">Rose Gold Diamond (Women)</button>
                 <button type="button" class="quick-prompt-btn" data-action="landing-ai-quick" data-val="Highest market demand investment tourbillon watches">Top Investment Grails</button>
               </div>
             </div>
@@ -1108,7 +1082,7 @@
           <div style="font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--ink-muted);">Configured USD</div>
           <div id="customizerLivePrice" class="mono" style="font-size:1.18rem;font-weight:700;">${formatUSD(customWatch._bespokePrice)}</div>
         </div>
-        <button class="btn-primary" data-action="mockup-add-bag">+ Add Build</button>
+        <button class="btn-primary" data-action="mockup-add-bag">✦ Reserve Build</button>
       </div>
     `;
   }
@@ -1234,7 +1208,7 @@
               <div class="wrist-hud-right">
                 <span id="hudLivePrice" class="wrist-hud-price">${formatUSD(customWatch._bespokePrice)}</span>
                 <button id="hudInspectBtn" class="btn-secondary" style="color:#f3ede2;border-color:rgba(255,255,255,0.24);" data-action="open-dossier" data-id="${baseWatch.id}">Specs</button>
-                <button id="hudAddBagBtn" class="btn-primary" data-action="mockup-add-bag" data-id="${baseWatch.id}">+ ${t('addToBag')}</button>
+                <button id="hudAddBagBtn" class="btn-primary" data-action="mockup-add-bag" data-id="${baseWatch.id}">✦ ${t('reservePiece')}</button>
               </div>
             </div>
           </div>
@@ -1250,13 +1224,13 @@
       <main class="catalog-section" id="mockupCatalogSection">
         <div class="mockup-list-header">
           <div>
-            <div class="hero-kicker">${bn ? 'মকআপের নিচে সম্পূর্ণ ঘড়ির কালেকশন' : 'COMPLETE COLLECTION BELOW MOCKUP'}</div>
-            <h2>${bn ? 'যেকোনো ঘড়িতে ক্লিক করলেই ট্রানজিশন হয়ে হাতে বসে যাবে' : 'Select Any Watch to Transition Onto the Real Hand'}</h2>
+            <div class="hero-kicker">COMPLETE COLLECTION BELOW MOCKUP</div>
+            <h2>Select Any Watch to Transition Onto the Real Hand</h2>
           </div>
           <div class="world-switcher">
-            <button class="world-tab ${state.mockupListScope === 'men' ? 'active' : ''}" data-action="mockup-scope" data-val="men">${bn ? `ছেলেদের (${CAT.MENS_WATCHES.length})` : `Men’s (${CAT.MENS_WATCHES.length})`}</button>
-            <button class="world-tab ${state.mockupListScope === 'women' ? 'active' : ''}" data-action="mockup-scope" data-val="women">${bn ? `মেয়েদের (${CAT.WOMENS_WATCHES.length})` : `Women’s (${CAT.WOMENS_WATCHES.length})`}</button>
-            <button class="world-tab ${state.mockupListScope === 'all' ? 'active' : ''}" data-action="mockup-scope" data-val="all">${bn ? `সব ঘড়ি (${CAT.ALL_WATCHES.length})` : `All (${CAT.ALL_WATCHES.length})`}</button>
+            <button class="world-tab ${state.mockupListScope === 'men' ? 'active' : ''}" data-action="mockup-scope" data-val="men">Men (${CAT.MENS_WATCHES.length})</button>
+            <button class="world-tab ${state.mockupListScope === 'women' ? 'active' : ''}" data-action="mockup-scope" data-val="women">Women (${CAT.WOMENS_WATCHES.length})</button>
+            <button class="world-tab ${state.mockupListScope === 'all' ? 'active' : ''}" data-action="mockup-scope" data-val="all">All (${CAT.ALL_WATCHES.length})</button>
           </div>
         </div>
 
@@ -1283,7 +1257,7 @@
           `).join('')}
         </div>
         <div class="filter-controls">
-          <input id="catalogSearchInput" class="luxury-input" type="search" placeholder="${state.lang === 'bn' ? 'ঘড়ি খুঁজুন...' : 'Search model, dial...'}" value="${escapeHtml(state.filters.search)}" />
+          <input id="catalogSearchInput" class="luxury-input" type="search" placeholder="Search model, dial, caliber..." value="${escapeHtml(state.filters.search)}" />
           <select id="metalFilterSelect" class="luxury-select" aria-label="Filter by case material">
             <option value="All" ${state.filters.metal === 'All' ? 'selected' : ''}>All Metals</option>
             <option value="steel" ${state.filters.metal === 'steel' ? 'selected' : ''}>Stainless Steel</option>
@@ -1314,7 +1288,6 @@
   }
 
   function renderWatchCard(w, inMockupList = false) {
-    const isFav = state.wishlist.includes(w.id);
     const isCmp = state.compareIds.includes(w.id);
     const isOnWrist = inMockupList && state.mockupWatchId === w.id;
     const primaryClickAction = inMockupList ? 'mockup-wear-watch' : 'open-dossier';
@@ -1324,11 +1297,10 @@
         <div class="watch-card-top">
           <div class="card-status-slot">
             ${isOnWrist
-              ? `<span class="on-wrist-pill">● ${state.lang === 'bn' ? 'এখন হাতে আছে' : 'ON WRIST NOW'}</span>`
+              ? `<span class="on-wrist-pill">● ON WRIST NOW</span>`
               : `<span class="demand-tag">★ ${w.demandScore}/100 • ${w.demandLabel}</span>`}
           </div>
           <div class="card-icon-stack">
-            <button class="card-mini-btn ${isFav ? 'active' : ''}" data-action="toggle-wish" data-id="${w.id}" title="Save to Vault">${isFav ? '♥' : '♡'}</button>
             <button class="card-mini-btn ${isCmp ? 'active' : ''}" data-action="toggle-compare" data-id="${w.id}" title="Compare">⇄</button>
           </div>
         </div>
@@ -1351,8 +1323,8 @@
             <button class="card-btn card-btn-try" data-action="${inMockupList ? 'mockup-wear-watch' : 'try-watch'}" data-id="${w.id}">
               ${wristIconSvg(14)} <span>${t('tryOnWrist')}</span>
             </button>
-            <button class="card-btn card-btn-bag" data-action="add-bag" data-id="${w.id}">
-              <span>+ ${t('addToBag')}</span>
+            <button class="card-btn card-btn-bag" data-action="open-dossier" data-id="${w.id}">
+              <span>Specs</span>
             </button>
           </div>
         </div>
@@ -1376,7 +1348,7 @@
             <p style="margin:0 0 14px;">Founded by <strong>${escapeHtml(b.founder)}</strong> (${escapeHtml(b.email)}). Dhaka Gulshan VIP Lounge & Geneva Atelier. Every timepiece is priced in USD ($) with provenance certificate & insured courier.</p>
             <div style="display:flex;flex-wrap:wrap;gap:8px;">
               <button class="btn-secondary" data-action="open-salon">Book Private Salon</button>
-              <button class="btn-secondary" style="border-color:var(--accent);color:var(--accent);" data-action="go-admin">✦ Admin Auto-Scan Studio</button>
+              <button class="btn-primary" data-action="go-admin">${adminIconSvg(14)} Admin Panel</button>
             </div>
           </div>
           <div>
@@ -1388,9 +1360,9 @@
             </div>
           </div>
           <div>
-            <strong style="color:var(--ink);letter-spacing:0.14em;text-transform:uppercase;font-size:0.72rem;">AI Watch & Demand API</strong>
-            <p style="margin:10px 0 12px;">Query <code class="mono">POST /api/ai/watch-search</code> for bilingual watch recommendations, body-tone matching, and live market demand intelligence.</p>
-            <button class="btn-primary" data-action="open-ai-api">Open AI Concierge & API Inspector</button>
+            <strong style="color:var(--ink);letter-spacing:0.14em;text-transform:uppercase;font-size:0.72rem;">SEEN AI Concierge</strong>
+            <p style="margin:10px 0 12px;">Tap the circular AI logo at the bottom-right corner anytime for instant watch curation, skin-tone matching, and live demand intelligence.</p>
+            <button class="btn-secondary" data-action="open-ai">${sparkleIconSvg(14)} Open AI Concierge</button>
           </div>
         </div>
       </footer>
@@ -1484,9 +1456,7 @@
       const b = getBrand();
       state.aiHistory.push({
         role: 'bot',
-        text: state.lang === 'bn'
-          ? `স্বাগতম ${b.brandName} AI Concierge-এ। আপনার বাজেট ($), স্টাইল, বডি কালার বা কোন ঘড়ির মার্কেট ডিমান্ড সবচেয়ে বেশি জানতে লিখুন — আমি সেরা ঘড়ির কার্ড খুঁজে দেব এবং এক ক্লিকে রিয়েলিস্টিক হাতে বসিয়ে দেখাব!`
-          : `Welcome to the ${b.brandName} AI Watch Concierge (by ${b.founder}). Tell me your USD budget, occasion, body tone, or demand goals (English or বাংলা) — tap any recommended watch card to land it directly on the realistic wrist!`
+        text: `Welcome to ${b.brandName} AI Concierge (by ${b.founder}). Tell me your USD budget, style, skin tone, or demand goals — tap any recommended watch card to try it directly on the realistic wrist.`
       });
     }
     renderAiDrawer();
@@ -1542,8 +1512,8 @@
     document.getElementById('aiDrawerContent').innerHTML = `
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2 style="display:flex;align-items:center;gap:8px;">${sparkleIconSvg(18)} ${escapeHtml(getBrand().dialWordmark)} AI Watch & Demand Concierge</h2>
-          <p>Collects preferences & searches USD demand rankings via <code class="mono">POST /api/ai/watch-search</code></p>
+          <h2 style="display:flex;align-items:center;gap:8px;">${aiOrbLogoSvg(20)} ${escapeHtml(getBrand().dialWordmark)} AI Concierge</h2>
+          <p>Personalized USD timepiece curation & live collector demand intelligence</p>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
           <button class="btn-secondary" style="padding:6px 10px;font-size:0.68rem;" data-action="toggle-api-inspector">
@@ -1610,7 +1580,6 @@
                         <div class="ai-card-btns">
                           <button class="card-btn-try" data-action="try-watch" data-id="${w.id}">Try on Real Hand</button>
                           <button class="btn-secondary" style="padding:5px 9px;" data-action="open-dossier" data-id="${w.id}">Specs</button>
-                          <button class="card-btn-bag" data-action="add-bag" data-id="${w.id}">+ Bag</button>
                         </div>
                       </div>
                     </div>
@@ -1626,7 +1595,7 @@
       ${state.aiShowApi ? `
         <div class="api-inspector">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <strong style="color:#e3c27d;">LIVE AI API • POST /api/ai/watch-search</strong>
+            <strong style="color:#e3c27d;">LIVE AI ENDPOINT • POST /api/ai/watch-search</strong>
             <span style="opacity:0.75;">Built-in AI + Gemini / OpenAI</span>
           </div>
           <div style="display:grid;grid-template-columns:130px 1fr;gap:8px;margin-bottom:8px;">
@@ -1652,13 +1621,13 @@
 
       <form class="ai-composer" id="aiChatForm">
         <div class="ai-quick-prompts">
-          <button type="button" class="quick-prompt-btn" data-action="ai-quick" data-val="আমার বাজেট $15,000 এর মধ্যে সবচেয়ে হাই ডিমান্ড ছেলেদের ঘড়ি দেখাও">🇧🇩 $15k হাই ডিমান্ড (ছেলে)</button>
-          <button type="button" class="quick-prompt-btn" data-action="ai-quick" data-val="মেয়েদের জন্য রোজ গোল্ড ডায়মন্ড ঘড়ি $20,000 এর নিচে">🇧🇩 রোজ গোল্ড ডায়মন্ড (মেয়ে)</button>
+          <button type="button" class="quick-prompt-btn" data-action="ai-quick" data-val="Highest demand men watch under $15,000">$15k High Demand (Men)</button>
+          <button type="button" class="quick-prompt-btn" data-action="ai-quick" data-val="Women rose gold diamond watch under $20,000">Rose Gold Diamond (Women)</button>
           <button type="button" class="quick-prompt-btn" data-action="ai-quick" data-val="Highest market demand investment tourbillon or skeleton watches">Top Demand Investment</button>
           <button type="button" class="quick-prompt-btn" data-action="ai-quick" data-val="Best gold watch for deep brown skin tone under $35k">Deep Skin Match</button>
         </div>
         <div class="ai-input-row">
-          <input id="aiPromptInput" type="text" placeholder="${state.lang === 'bn' ? 'আপনার পছন্দের ঘড়ি বা ডিমান্ড জানতে লিখুন...' : 'Ask about USD budget, style, skin tone, or demand...'}" />
+          <input id="aiPromptInput" type="text" placeholder="Ask about USD budget, style, skin tone, or demand..." />
           <button type="submit" class="btn-primary">Search</button>
         </div>
       </form>
@@ -1678,7 +1647,7 @@
   }
 
   // =========================================================================
-  // WATCH DOSSIER (WITH LIVE BESPOKE CASEBACK ENGRAVING STUDIO), COMPARATOR, BAG & SALON
+  // WATCH DOSSIER (WITH LIVE BESPOKE CASEBACK ENGRAVING STUDIO), COMPARATOR & SALON
   // =========================================================================
   function openDossier(watchId, showLiveCanvas = false) {
     const w = CAT.ALL_WATCHES.find(x => x.id === watchId);
@@ -1718,7 +1687,7 @@
             <span class="mono" style="font-size:1.75rem;font-weight:700;">${formatUSD(w.price)}</span>
             <span class="demand-tag">★ Demand ${w.demandScore}/100 • ${w.yoyTrend} YoY</span>
           </div>
-          <p style="margin:0;color:var(--ink-muted);">${state.lang === 'bn' ? w.summaryBn : w.summary}</p>
+          <p style="margin:0;color:var(--ink-muted);">${w.summary}</p>
           <div class="specs-table">
             <div class="spec-cell"><span class="sk">Caliber</span><span class="sv">${w.caliber}</span></div>
             <div class="spec-cell"><span class="sk">Power Reserve</span><span class="sv">${w.powerReserve}</span></div>
@@ -1747,7 +1716,7 @@
 
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;">
             <button class="btn-secondary" data-action="try-watch" data-id="${w.id}">${wristIconSvg(16)} ${t('tryOnWrist')}</button>
-            <button class="btn-primary" data-action="dossier-add-bag" data-id="${w.id}">+ ${t('addToBag')}</button>
+            <button class="btn-primary" data-action="dossier-add-bag" data-id="${w.id}">✦ ${t('reservePiece')} Piece</button>
           </div>
         </div>
       </div>
@@ -1940,20 +1909,16 @@
     document.getElementById('bagDrawerContent').innerHTML = `
       <div class="modal-header">
         <div class="modal-title-group">
-          <h2>${state.bagTab === 'bag' ? `${escapeHtml(b.dialWordmark)} Acquisition Bag (USD)` : 'Private Vault (Wishlist)'}</h2>
+          <h2>${escapeHtml(b.dialWordmark)} VIP Reservation (USD)</h2>
           <p>Insured armored courier & ${escapeHtml(b.brandName)} provenance certificate</p>
         </div>
         <button class="close-btn" data-action="close-bag">×</button>
-      </div>
-      <div class="studio-tabs" style="grid-template-columns:1fr 1fr;">
-        <button class="studio-tab ${state.bagTab === 'bag' ? 'active' : ''}" data-action="bag-tab" data-val="bag">Bag (${state.bag.reduce((s, i) => s + i.qty, 0)})</button>
-        <button class="studio-tab ${state.bagTab === 'vault' ? 'active' : ''}" data-action="bag-tab" data-val="vault">Saved Vault (${wishItems.length})</button>
       </div>
       <div class="studio-scroll">${bagBodyHtml}</div>
       ${state.bagTab === 'bag' && state.bag.length > 0 && !state.bagCheckoutMode && !state.lastOrderCert ? `
         <div class="studio-footer" style="flex-direction:column;align-items:stretch;">
           <div style="display:flex;justify-content:space-between;align-items:baseline;">
-            <span style="color:var(--ink-muted);font-size:0.82rem;">Total Acquisition (USD)</span>
+            <span style="color:var(--ink-muted);font-size:0.82rem;">Total Allocation (USD)</span>
             <strong class="mono" style="font-size:1.3rem;">${formatUSD(subtotal)}</strong>
           </div>
           <button class="btn-primary" style="width:100%;" data-action="start-checkout">Proceed to VIP Allocation →</button>
@@ -2027,33 +1992,113 @@
   }
 
   // =========================================================================
-  // FLOATING QUICK-SCROLL BUTTON (PASSIVE, rAF-THROTTLED, ZERO SCROLL JANK)
+  // FLOATING CONTROLS (CIRCULAR AI ORB BOTTOM-RIGHT, ADMIN BOTTOM-LEFT,
+  // COMPACT BACK-TO-TOP) & 60FPS SCROLL-GLIDING LANDING MOCKUP MEDALLION
   // =========================================================================
   let floatingScrollBtn = null;
-  function ensureFloatingScrollBtn() {
+  let floatingAiOrb = null;
+  let floatingAdminBtn = null;
+  let globalScrollListenersBound = false;
+
+  function updateLandingMockupDock() {
+    if (state.route !== 'landing') return;
+    const medallion = document.getElementById('landingMockupMedallion');
+    if (!medallion) return;
+    const label = document.getElementById('landingMedallionLabel');
+    const topbar = document.getElementById('landingTopbar');
+
+    const vh = window.innerHeight || 800;
+    const vw = window.innerWidth || 1200;
+    const isTabletOrMobile = vw <= 960;
+    const isNarrowMobile = vw <= 768;
+
+    const scrollY = Math.max(0, window.scrollY || 0);
+    const range = Math.max(160, vh * 0.44);
+    const rawP = Math.min(1, scrollY / range);
+    const p = rawP < 0.5
+      ? 4 * rawP * rawP * rawP
+      : 1 - Math.pow(-2 * rawP + 2, 3) / 2;
+
+    const startY = vh * 0.50;
+    const endY = isTabletOrMobile ? 36 : 42;
+    const curY = startY + (endY - startY) * p;
+    const endScale = isTabletOrMobile ? 0.62 : 0.56;
+    const curScale = 1 + (endScale - 1) * p;
+
+    medallion.style.transform = `translate3d(-50%, ${curY.toFixed(1)}px, 0) translate3d(0, -50%, 0) scale(${curScale.toFixed(3)})`;
+    medallion.classList.toggle('is-docked', p > 0.72);
+
+    if (label) {
+      const lblOpacity = Math.max(0, 1 - p * 2.6);
+      label.style.opacity = lblOpacity.toFixed(3);
+      label.style.pointerEvents = p > 0.32 ? 'none' : 'auto';
+    }
+
+    if (topbar) {
+      if (isNarrowMobile) {
+        const barOp = Math.max(0, 1 - p * 1.45);
+        topbar.style.opacity = barOp.toFixed(3);
+        topbar.style.transform = `translate3d(0, ${(-p * 14).toFixed(1)}px, 0)`;
+      } else {
+        topbar.style.opacity = '1';
+        topbar.style.transform = 'none';
+      }
+    }
+  }
+
+  function ensureFloatingControls() {
+    if (!floatingAiOrb) {
+      floatingAiOrb = document.createElement('button');
+      floatingAiOrb.id = 'floatingAiOrb';
+      floatingAiOrb.className = 'floating-ai-orb';
+      floatingAiOrb.dataset.action = 'open-ai';
+      floatingAiOrb.setAttribute('aria-label', 'Open SEEN AI Watch Concierge');
+      floatingAiOrb.title = 'SEEN AI Concierge';
+      floatingAiOrb.innerHTML = aiOrbLogoSvg(25);
+      document.body.appendChild(floatingAiOrb);
+    }
+
+    if (!floatingAdminBtn) {
+      floatingAdminBtn = document.createElement('button');
+      floatingAdminBtn.id = 'floatingAdminBtn';
+      floatingAdminBtn.className = 'floating-admin-btn';
+      floatingAdminBtn.dataset.action = 'go-admin';
+      floatingAdminBtn.setAttribute('aria-label', 'Open Admin Panel');
+      floatingAdminBtn.title = 'Founder Admin Panel';
+      floatingAdminBtn.innerHTML = `${adminIconSvg(16)}<span class="admin-btn-lbl">Admin</span>`;
+      document.body.appendChild(floatingAdminBtn);
+    }
+    floatingAdminBtn.classList.toggle('active', state.route === 'admin');
+
     if (!floatingScrollBtn) {
       floatingScrollBtn = document.createElement('button');
       floatingScrollBtn.id = 'floatingScrollTopBtn';
       floatingScrollBtn.className = 'floating-scroll-top';
       floatingScrollBtn.dataset.action = 'scroll-top-smart';
+      floatingScrollBtn.setAttribute('aria-label', 'Back to top');
+      floatingScrollBtn.textContent = '↑';
       document.body.appendChild(floatingScrollBtn);
+    }
+    floatingScrollBtn.title = state.route === 'mockup' ? 'Back to Real Wrist' : 'Back to Top';
+    floatingScrollBtn.classList.toggle('visible', window.scrollY > 380);
 
+    if (!globalScrollListenersBound) {
+      globalScrollListenersBound = true;
       let ticking = false;
-      window.addEventListener('scroll', () => {
+      const onScrollOrResize = () => {
         if (ticking) return;
         ticking = true;
         requestAnimationFrame(() => {
           ticking = false;
-          if (!floatingScrollBtn) return;
-          const show = window.scrollY > 440;
-          floatingScrollBtn.classList.toggle('visible', show);
+          if (floatingScrollBtn) {
+            floatingScrollBtn.classList.toggle('visible', window.scrollY > 380);
+          }
+          updateLandingMockupDock();
         });
-      }, { passive: true });
+      };
+      window.addEventListener('scroll', onScrollOrResize, { passive: true });
+      window.addEventListener('resize', onScrollOrResize, { passive: true });
     }
-    floatingScrollBtn.textContent = state.route === 'mockup'
-      ? (state.lang === 'bn' ? '↑ রিয়েল হাতে ফিরুন' : '↑ Back to Real Wrist')
-      : (state.lang === 'bn' ? '↑ উপরে যান' : '↑ Back to Top');
-    floatingScrollBtn.classList.toggle('visible', window.scrollY > 440);
   }
 
   // =========================================================================
@@ -2061,7 +2106,7 @@
   // =========================================================================
   function getAdminHelpers() {
     return {
-      lang: state.lang,
+      lang: 'en',
       renderSharedHeader,
       renderFooter,
       renderWatchVisualHtml,
@@ -2093,7 +2138,8 @@
 
     paintAllVisibleWatchCanvases();
     setupScrollReveals();
-    ensureFloatingScrollBtn();
+    ensureFloatingControls();
+    updateLandingMockupDock();
 
     if (state.route === 'landing') {
       document.getElementById('landingAiForm')?.addEventListener('submit', e => {

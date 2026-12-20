@@ -121,12 +121,14 @@ button { cursor: pointer; }
   top: 0;
   left: 0;
   right: 0;
-  z-index: 40;
+  z-index: 52;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 34px;
+  gap: 12px;
+  padding: max(14px, env(safe-area-inset-top)) 32px 14px;
   pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
 .landing-topbar > * { pointer-events: auto; }
@@ -135,36 +137,95 @@ button { cursor: pointer; }
   display: inline-flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 2px;
-  background: rgba(16, 14, 13, 0.62);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(226, 200, 145, 0.25);
-  padding: 9px 18px;
-  border-radius: 2px;
+  min-height: 56px;
+  background: rgba(12, 13, 17, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 200, 145, 0.28);
+  padding: 8px 18px;
+  border-radius: 3px;
   color: #f6efe3;
   text-decoration: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
 .brand-crest .wordmark {
   font-family: var(--font-serif);
   font-size: 1.18rem;
   font-weight: 600;
-  letter-spacing: 0.26em;
-  line-height: 1.1;
+  letter-spacing: 0.24em;
+  line-height: 1.08;
+  white-space: nowrap;
 }
 
 .brand-crest .submark {
-  font-size: 0.64rem;
-  letter-spacing: 0.3em;
+  font-size: 0.6rem;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: #d6b676;
+  white-space: nowrap;
 }
 
 .landing-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* PERFECTLY ALIGNED DUAL-CITY LIVE HOROLOGY CLOCK PILL */
+.live-clock-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  min-height: 56px;
+  padding: 0 16px;
+  background: rgba(12, 13, 17, 0.74);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(226, 200, 145, 0.28);
+  border-radius: 3px;
+  color: #f4eee4;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.live-clock-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  line-height: 1.15;
+}
+
+.live-clock-unit .lc-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.56rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #d6b676;
+}
+
+.live-clock-unit .lc-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.84rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #f7f1e6;
+  margin-top: 2px;
+}
+
+.live-clock-divider {
+  width: 1px;
+  height: 26px;
+  background: rgba(226, 200, 145, 0.25);
+  flex-shrink: 0;
 }
 
 .glass-pill-btn {
@@ -192,11 +253,11 @@ button { cursor: pointer; }
 .split-pane {
   position: relative;
   flex: 1 1 50%;
-  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 110px 64px 72px;
+  padding: 112px 64px 78px;
   overflow: hidden;
   cursor: pointer;
   transition: flex 0.65s cubic-bezier(0.22, 1, 0.36, 1);
@@ -238,7 +299,7 @@ button { cursor: pointer; }
   background: linear-gradient(
     180deg,
     rgba(247, 238, 229, 0.25) 0%,
-    rgba(246, 235, 224, 0.10) 36%,
+    rgba(246, 235, 224, 0.12) 36%,
     rgba(245, 232, 220, 0.88) 64%,
     rgba(242, 225, 211, 0.98) 100%
   );
@@ -284,7 +345,7 @@ button { cursor: pointer; }
   letter-spacing: 0.28em;
   text-transform: uppercase;
   font-weight: 600;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .split-women .split-eyebrow { color: #9c5b4f; }
@@ -292,24 +353,24 @@ button { cursor: pointer; }
 
 .split-title {
   font-family: var(--font-serif);
-  font-size: clamp(2.5rem, 4.4vw, 4.1rem);
+  font-size: clamp(2.35rem, 4.3vw, 4.05rem);
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.01em;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
 }
 
 .split-subtitle {
-  font-size: 0.95rem;
-  line-height: 1.65;
-  margin: 0 0 24px;
+  font-size: 0.94rem;
+  line-height: 1.62;
+  margin: 0 0 22px;
   opacity: 0.86;
 }
 
 .split-metrics {
   display: flex;
   gap: 26px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   font-size: 0.8rem;
   letter-spacing: 0.06em;
 }
@@ -319,13 +380,13 @@ button { cursor: pointer; }
 .split-metrics .metric-val {
   display: block;
   font-family: var(--font-serif);
-  font-size: 1.38rem;
+  font-size: 1.36rem;
   font-weight: 600;
   line-height: 1.1;
 }
 
 .split-metrics .metric-lbl {
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   opacity: 0.72;
@@ -335,8 +396,8 @@ button { cursor: pointer; }
   display: inline-flex;
   align-items: center;
   gap: 12px;
-  padding: 15px 28px;
-  font-size: 0.78rem;
+  padding: 14px 26px;
+  font-size: 0.76rem;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -371,67 +432,173 @@ button { cursor: pointer; }
 }
 
 /* ==========================================================================
-   SIGNATURE CENTER WRIST MOCKUP MEDALLION (LANDING + PERSISTENT ON EVERY PAGE)
+   SIGNATURE CENTER WRIST MOCKUP MEDALLION (LUXURY ORBITAL ANIMATION +
+   SCROLL-DRIVEN GLIDE FROM EXACT SCREEN CENTER TO TOP-CENTER DOCK!)
    ========================================================================== */
 
+@keyframes orbitSpinCW {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes orbitSpinCCW {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+@keyframes medallionBreathe {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(213, 178, 107, 0.36), 0 18px 50px rgba(0, 0, 0, 0.58); }
+  50% { box-shadow: 0 0 0 14px rgba(213, 178, 107, 0), 0 22px 58px rgba(0, 0, 0, 0.66); }
+}
+
+@keyframes medallionSheen {
+  0%, 62% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+  74% { opacity: 0.72; }
+  100% { transform: translateX(180%) skewX(-22deg); opacity: 0; }
+}
+
+@keyframes floatSubtle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
 .landing-center-medallion {
-  position: absolute;
+  position: fixed;
   left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 30;
+  top: 0;
+  transform: translate3d(-50%, 50vh, 0) translate3d(0, -50%, 0);
+  z-index: 65;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 10px;
+  pointer-events: none;
+  will-change: transform;
 }
 
 .medallion-btn {
+  pointer-events: auto;
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 118px;
+  height: 118px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #27221d 0%, #111012 72%, #08080a 100%);
-  border: 1.5px solid #d5b26b;
-  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55), inset 0 0 0 5px rgba(213, 178, 107, 0.16);
+  background: radial-gradient(circle at 30% 24%, #2c261d 0%, #131114 68%, #07080a 100%);
+  border: 1.75px solid #e0be74;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #f3e4c3;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, border-color 0.3s ease;
+  color: #f6e7c4;
+  overflow: visible;
+  animation: medallionBreathe 3.4s ease-in-out infinite;
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.35s ease;
 }
 
-.medallion-btn::before {
+/* Outer precision rotating bezel halo */
+.medallion-orbit-outer {
+  position: absolute;
+  inset: -11px;
+  border-radius: 50%;
+  border: 1px dashed rgba(226, 195, 126, 0.62);
+  pointer-events: none;
+  animation: orbitSpinCW 24s linear infinite;
+}
+
+.medallion-orbit-outer::after {
   content: "";
   position: absolute;
-  inset: -8px;
+  top: -3px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
-  border: 1px dashed rgba(213, 178, 107, 0.55);
-  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  background: #f5d892;
+  box-shadow: 0 0 10px #f5d892;
+}
+
+/* Inner counter-rotating compass ring */
+.medallion-orbit-inner {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+  border: 1px solid rgba(226, 195, 126, 0.28);
+  border-top-color: rgba(246, 223, 168, 0.85);
+  border-bottom-color: rgba(246, 223, 168, 0.55);
+  pointer-events: none;
+  animation: orbitSpinCCW 14s linear infinite;
+}
+
+/* Periodic diagonal sapphire metallic sweep */
+.medallion-sheen-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.medallion-sheen {
+  position: absolute;
+  inset: -10%;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 212, 0.34), transparent);
+  animation: medallionSheen 4.4s ease-in-out infinite;
+}
+
+.medallion-core {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: floatSubtle 3.4s ease-in-out infinite;
+}
+
+.medallion-word {
+  font-family: var(--font-sans);
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  margin-top: 5px;
+  font-weight: 700;
+  color: #f6e3b6;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 .medallion-btn:hover {
   transform: scale(1.09);
-  border-color: #f2d590;
-  box-shadow: 0 22px 58px rgba(0, 0, 0, 0.65), inset 0 0 0 5px rgba(242, 213, 144, 0.28);
+  border-color: #f9df9d;
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72), 0 0 28px rgba(224, 190, 116, 0.34);
 }
 
-.medallion-btn:hover::before {
-  transform: rotate(90deg);
+.medallion-btn:active {
+  transform: scale(0.97);
+}
+
+.landing-center-medallion.is-docked .medallion-btn {
+  background: radial-gradient(circle at 30% 24%, #252019 0%, #0c0d11 80%);
+  border-color: #f0cf84;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.72), 0 0 0 6px rgba(10, 12, 16, 0.72), 0 0 20px rgba(213, 178, 107, 0.28);
 }
 
 .medallion-label {
-  padding: 5px 13px;
-  background: rgba(14, 13, 13, 0.85);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(213, 178, 107, 0.38);
-  border-radius: 2px;
-  color: #f2e4c7;
-  font-size: 0.68rem;
+  pointer-events: auto;
+  padding: 5px 14px;
+  background: rgba(12, 13, 17, 0.86);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(213, 178, 107, 0.42);
+  border-radius: 99px;
+  color: #f4e6c7;
+  font-size: 0.65rem;
+  font-weight: 600;
   letter-spacing: 0.22em;
   text-transform: uppercase;
   white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.2s linear;
 }
 
 /* ==========================================================================
@@ -2260,42 +2427,131 @@ body.theme-women .dossier-real-photo {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .scroll-reveal { opacity: 1; transform: none; transition: none; }
+  .medallion-orbit-outer, .medallion-orbit-inner, .medallion-sheen, .medallion-core, .medallion-btn, .floating-ai-orb::before { animation: none !important; }
 }
 
-.floating-scroll-top {
+/* FLOATING CIRCULAR AI LOGO ORB (BOTTOM-RIGHT CORNER — CLEAN ICON ONLY) */
+@keyframes aiOrbPulse {
+  0%, 100% { transform: scale(1); opacity: 0.55; }
+  50% { transform: scale(1.22); opacity: 0; }
+}
+
+.floating-ai-orb {
   position: fixed;
-  right: 26px;
-  bottom: 26px;
-  z-index: 62;
+  right: 22px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 72;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 25%, #30281d 0%, #121319 72%, #08090c 100%);
+  border: 1.75px solid #e0be74;
+  color: #f6e2b2;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.52), inset 0 0 0 3px rgba(224, 190, 116, 0.14);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, background-color 0.25s ease;
+}
+
+.floating-ai-orb::before {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(224, 190, 116, 0.55);
+  pointer-events: none;
+  animation: aiOrbPulse 2.8s ease-out infinite;
+}
+
+.floating-ai-orb:hover {
+  transform: scale(1.09) translateY(-2px);
+  background: radial-gradient(circle at 30% 25%, #e6c67e 0%, #c69d4f 100%);
+  color: #090b0f;
+  box-shadow: 0 18px 42px rgba(202, 164, 91, 0.42);
+}
+
+.floating-ai-orb:active { transform: scale(0.95); }
+
+body.theme-women .floating-ai-orb {
+  background: radial-gradient(circle at 30% 25%, #3a2722 0%, #201512 100%);
+  border-color: #c98678;
+  color: #f9e4dc;
+}
+
+/* FLOATING ADMIN PANEL ICON AT BOTTOM-LEFT (DISCREET LUXURY OWNER TRIGGER) */
+.floating-admin-btn {
+  position: fixed;
+  left: 20px;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 68;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
+  height: 44px;
+  padding: 0 14px;
   border-radius: 99px;
-  background: var(--pill-bg);
-  border: 1px solid var(--accent);
-  color: var(--ink);
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.13em;
+  background: rgba(12, 14, 19, 0.84);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(213, 178, 107, 0.36);
+  color: #e6c67e;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+  transition: transform 0.25s ease, background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+}
+
+.floating-admin-btn:hover,
+.floating-admin-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  transform: translateY(-2px);
+}
+
+body.theme-women .floating-admin-btn {
+  background: rgba(38, 27, 24, 0.88);
+  border-color: rgba(179, 111, 98, 0.48);
+  color: #f6ddd4;
+}
+
+/* COMPACT CIRCULAR BACK-TO-TOP BUTTON (STACKED CLEANLY ABOVE CIRCULAR AI ORB) */
+.floating-scroll-top {
+  position: fixed;
+  right: 28px;
+  bottom: calc(max(22px, env(safe-area-inset-bottom)) + 68px);
+  z-index: 66;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--pill-bg);
+  border: 1px solid var(--border);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
   opacity: 0;
   pointer-events: none;
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 12px, 0) scale(0.9);
   transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, color 0.2s ease;
 }
 
 .floating-scroll-top.visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
 }
 
 .floating-scroll-top:hover {
   background: var(--accent);
+  border-color: var(--accent);
   color: var(--accent-ink);
-  transform: translate3d(0, -2px, 0);
+  transform: translate3d(0, -2px, 0) scale(1.06);
 }
 
 /* LANDING EXPERIENCE SPOTLIGHT BANNER */
@@ -2327,48 +2583,7 @@ body.theme-women .dossier-real-photo {
 }
 
 /* ==========================================================================
-   RESPONSIVE DESIGN
-   ========================================================================== */
-
-@media (max-width: 1080px) {
-  .mockup-page-grid { grid-template-columns: 1fr; }
-  .mockup-customizer-card { max-height: none; }
-  .maison-details-grid, .experience-duo-grid { grid-template-columns: 1fr; }
-  .mosaic-card.span-6, .mosaic-card.span-4, .mosaic-card.span-3 { grid-column: span 12; min-height: 240px; }
-}
-
-@media (max-width: 980px) {
-  .landing-section-wrap { padding: 48px 18px; }
-  .mockup-page-stage-section { padding: 16px 14px 24px; }
-  .landing-view { flex-direction: column; }
-  .split-pane { min-height: 50vh; padding: 92px 26px 48px; }
-  .landing-view:hover .split-pane,
-  .landing-view .split-pane:hover { flex: 1 1 50%; }
-  .split-men .split-content { margin-left: 0; text-align: left; }
-  .split-men .split-metrics { justify-content: flex-start; }
-  .medallion-btn { width: 88px; height: 88px; }
-
-  .boutique-header {
-    grid-template-columns: auto auto;
-    height: auto;
-    padding: 12px 16px;
-    gap: 10px;
-  }
-  .header-center-mockup { grid-column: 1 / -1; justify-self: center; order: 3; }
-
-  .boutique-hero { padding: 34px 18px 28px; }
-  .boutique-hero-inner { grid-template-columns: 1fr; gap: 24px; }
-  .catalog-section { padding: 24px 18px 70px; }
-
-  .mockup-modal { height: 94vh; }
-  .mockup-workspace { grid-template-columns: 1fr; grid-template-rows: 46% 54%; }
-  .mockup-stage-col { border-right: none; border-bottom: 1px solid var(--border-subtle); }
-  .dossier-body { grid-template-columns: 1fr; }
-  .footer-inner { grid-template-columns: 1fr; }
-}
-
-/* ==========================================================================
-   SEEN HOROLOGY — BESPOKE LOGO LOCKUP, LIVE PULSE BAR, ADMIN PANEL & ACTIVE FEATURES
+   SEEN HOROLOGY — BESPOKE LOGO LOCKUP & ALIGNED LIVE HOROLOGY PULSE BAR
    ========================================================================== */
 
 .brand-crest-row {
@@ -2398,20 +2613,19 @@ body.theme-women .dossier-real-photo {
   color: var(--ink);
 }
 
-/* LIVE HOROLOGY PULSE BAR (Dhaka & Geneva Live Clocks + Demand Pulse) */
+/* CLEAN SYMMETRICAL LIVE HOROLOGY TIME BAR */
 .live-pulse-bar {
   background: #07090d;
   color: #dfd6c7;
   border-bottom: 1px solid rgba(202, 164, 91, 0.22);
-  padding: 6px 28px;
-  font-size: 0.69rem;
-  letter-spacing: 0.12em;
+  padding: 7px 28px;
+  font-size: 0.68rem;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  gap: 18px;
 }
 
 body.theme-women .live-pulse-bar {
@@ -2423,8 +2637,12 @@ body.theme-women .live-pulse-bar {
 .live-pulse-group {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.live-clock-inline-sep {
+  opacity: 0.35;
 }
 
 .live-dot {
@@ -2433,11 +2651,12 @@ body.theme-women .live-pulse-bar {
   height: 7px;
   border-radius: 50%;
   background: #45a87a;
-  margin-right: 5px;
-  vertical-align: middle;
+  box-shadow: 0 0 8px rgba(69, 168, 122, 0.7);
+  flex-shrink: 0;
 }
 
 .live-ticker-btn {
+  justify-self: end;
   background: none;
   border: none;
   padding: 0;
@@ -2449,21 +2668,19 @@ body.theme-women .live-pulse-bar {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 .live-ticker-btn:hover { color: var(--accent); }
 
-.nav-icon-btn.admin-trigger {
-  border-color: var(--border);
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.nav-icon-btn.admin-trigger:hover,
-.nav-icon-btn.admin-trigger.active {
-  background: var(--accent);
-  color: var(--accent-ink);
-  border-color: var(--accent);
+/* ENHANCED CENTER MOCKUP ORB ANIMATION INSIDE STICKY HEADER */
+.header-center-mockup .mockup-orb {
+  position: relative;
+  box-shadow: 0 0 0 0 rgba(202, 164, 91, 0.4);
+  animation: medallionBreathe 3.6s ease-in-out infinite;
 }
 
 /* INTERACTIVE CASEBACK ENGRAVING STUDIO (Inside Watch Dossier) */
@@ -2835,14 +3052,275 @@ body.theme-women .live-pulse-bar {
   text-align: center;
 }
 
+/* ==========================================================================
+   COMPREHENSIVE RESPONSIVE & MOBILE-FIRST POLISH (TABLET & SMARTPHONE)
+   ========================================================================== */
+
 @media (max-width: 1080px) {
+  .mockup-page-grid { grid-template-columns: 1fr; }
+  .mockup-customizer-card { max-height: none; }
+  .maison-details-grid, .experience-duo-grid { grid-template-columns: 1fr; gap: 28px; }
+  .mosaic-card.span-6, .mosaic-card.span-4, .mosaic-card.span-3 { grid-column: span 12; min-height: 230px; }
   .admin-kpi-grid { grid-template-columns: repeat(2, 1fr); }
   .admin-scan-grid { grid-template-columns: 1fr; }
   .scan-preview-duo { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 720px) {
-  .admin-shell { padding: 18px 14px 70px; }
-  .admin-form-grid { grid-template-columns: 1fr; }
-  .live-pulse-bar { padding: 6px 14px; font-size: 0.62rem; }
+@media (max-width: 960px) {
+  .landing-topbar {
+    padding: max(12px, env(safe-area-inset-top)) 16px 10px;
+  }
+  .brand-crest {
+    min-height: 46px;
+    padding: 7px 12px;
+  }
+  .brand-crest .wordmark { font-size: 0.96rem; letter-spacing: 0.18em; }
+  .brand-crest .submark { font-size: 0.5rem; letter-spacing: 0.14em; }
+  .live-clock-pill { min-height: 46px; padding: 0 8px; }
+  .live-clock-unit { padding: 0 8px; }
+  .live-clock-unit .lc-city { font-size: 0.5rem; letter-spacing: 0.14em; }
+  .live-clock-unit .lc-time { font-size: 0.72rem; }
+  .live-clock-divider { height: 22px; }
+
+  /* Vertical 50/50 Split Landing on Tablet/Mobile with safe center clearance for Mockup Medallion */
+  .landing-view {
+    flex-direction: column;
+    min-height: 100svh;
+  }
+  .split-pane {
+    min-height: 50svh;
+    flex: 1 1 50%;
+    justify-content: center;
+    padding: 76px 24px 68px;
+    border-right: none;
+  }
+  .split-women {
+    border-bottom: 1px solid rgba(202, 164, 91, 0.38);
+    padding-top: 78px;
+    padding-bottom: 66px;
+  }
+  .split-men {
+    padding-top: 66px;
+    padding-bottom: 64px;
+  }
+  .landing-view:hover .split-pane,
+  .landing-view .split-pane:hover { flex: 1 1 50%; }
+  .split-content { max-width: 100%; }
+  .split-men .split-content { margin-left: 0; text-align: left; }
+  .split-men .split-metrics { justify-content: flex-start; }
+
+  .medallion-btn { width: 92px; height: 92px; }
+  .medallion-word { font-size: 0.56rem; letter-spacing: 0.2em; }
+  .medallion-label { font-size: 0.58rem; padding: 4px 11px; letter-spacing: 0.16em; }
+
+  .landing-section-wrap { padding: 46px 18px; }
+  .mockup-page-stage-section { padding: 14px 12px 22px; }
+
+  /* Clean Single-Row Symmetrical Boutique Header with Center Mockup Orb */
+  .boutique-header {
+    grid-template-columns: 1fr auto 1fr;
+    height: 64px;
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .header-brand .wm { font-size: 0.94rem; letter-spacing: 0.16em; }
+  .header-brand .sm { display: none; }
+  .header-brand-row svg, .header-brand-row img { width: 28px !important; height: 28px !important; }
+
+  .header-center-mockup {
+    padding: 5px 12px 5px 6px;
+    gap: 7px;
+  }
+  .header-center-mockup .mockup-orb { width: 30px; height: 30px; }
+  .header-center-mockup .mockup-sub { display: none; }
+  .header-center-mockup .mockup-title { font-size: 0.64rem; letter-spacing: 0.12em; }
+
+  .world-switcher { padding: 2px; gap: 2px; }
+  .world-tab { padding: 6px 9px; font-size: 0.64rem; letter-spacing: 0.08em; }
+
+  .boutique-hero { padding: 26px 16px 24px; }
+  .boutique-hero-inner { grid-template-columns: 1fr; gap: 20px; }
+  .catalog-section { padding: 20px 14px 86px; }
+
+  .dossier-body { grid-template-columns: 1fr; }
+  .footer-inner { grid-template-columns: 1fr; gap: 24px; }
+  .boutique-footer { padding: 36px 18px 92px; }
 }
+
+@media (max-width: 768px) {
+  /* Perfectly Centered Single-Row Live Time Bar on Mobile */
+  .live-pulse-bar {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 6px 12px;
+    font-size: 0.64rem;
+    letter-spacing: 0.12em;
+    gap: 0;
+  }
+  .live-ticker-btn { display: none; }
+
+  .landing-scroll-cue {
+    bottom: 12px;
+    padding: 7px 14px;
+    font-size: 0.6rem;
+    letter-spacing: 0.14em;
+  }
+
+  .split-eyebrow { font-size: 0.62rem; letter-spacing: 0.2em; margin-bottom: 6px; }
+  .split-title { font-size: clamp(1.7rem, 7vw, 2.3rem); margin-bottom: 8px; }
+  .split-subtitle {
+    font-size: 0.82rem;
+    line-height: 1.45;
+    margin-bottom: 12px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .split-metrics { gap: 18px; margin-bottom: 14px; }
+  .split-metrics .metric-val { font-size: 1.05rem; }
+  .split-metrics .metric-lbl { font-size: 0.58rem; }
+  .split-cta { padding: 10px 18px; font-size: 0.68rem; letter-spacing: 0.16em; }
+
+  /* Horizontal scrollable filter pills & tidy filter controls on mobile */
+  .filter-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 18px;
+  }
+  .category-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .category-pills::-webkit-scrollbar { display: none; }
+  .cat-pill { flex-shrink: 0; padding: 7px 12px; font-size: 0.68rem; }
+
+  .filter-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  #catalogSearchInput { grid-column: 1 / -1; width: 100%; }
+  .filter-controls .luxury-select { width: 100%; font-size: 0.78rem; padding: 9px 10px; }
+
+  .catalog-meta-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  /* Crisp 2-Column Mobile Luxury Watch Grid */
+  .watch-grid, .signature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .watch-card-top { padding: 8px 8px 0; }
+  .demand-tag, .on-wrist-pill { font-size: 0.56rem; padding: 3px 6px; letter-spacing: 0.06em; }
+  .card-mini-btn { width: 26px; height: 26px; font-size: 0.78rem; }
+
+  .watch-stage, .pedestal-stage {
+    height: 174px;
+    padding: 24px 8px 8px;
+  }
+  .watch-stage canvas, .pedestal-stage canvas { width: 132px; height: 158px; }
+  .watch-stage .watch-real-photo, .pedestal-stage .watch-real-photo { max-height: 150px; }
+  .real-photo-pill { font-size: 0.52rem; padding: 2px 6px; bottom: 6px; right: 6px; }
+
+  .watch-body { padding: 10px 10px 12px; gap: 5px; }
+  .watch-maison { font-size: 0.58rem; letter-spacing: 0.1em; }
+  .watch-name { font-size: 0.98rem; line-height: 1.15; }
+  .watch-specs-line { font-size: 0.66rem; }
+  .watch-price-row { flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 2px; }
+  .watch-price { font-size: 0.95rem; }
+  .watch-trend { font-size: 0.62rem; }
+  .watch-card-actions {
+    grid-template-columns: 1fr;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .card-btn { padding: 8px 8px; font-size: 0.64rem; letter-spacing: 0.1em; }
+
+  /* Mobile Wrist Mockup Cinema & Customizer */
+  .wrist-cinema-topbar { padding: 10px 10px; gap: 8px; }
+  .cinema-pill-group { width: 100%; justify-content: center; }
+  .cinema-btn { padding: 6px 9px; font-size: 0.62rem; letter-spacing: 0.08em; }
+  .wrist-cinema-hud { padding: 12px 14px; gap: 10px; }
+  .wrist-hud-left h1 { font-size: 1.25rem; }
+  .wrist-hud-price { font-size: 1.18rem; }
+  .wrist-hud-right { width: 100%; justify-content: space-between; }
+  .swatch-grid { grid-template-columns: repeat(3, 1fr); }
+
+  /* Mobile Admin Panel */
+  .admin-shell { padding: 16px 12px 92px; }
+  .admin-hero-bar { padding: 16px; gap: 12px; }
+  .admin-card { padding: 16px 14px; }
+  .admin-form-grid { grid-template-columns: 1fr; }
+  .admin-tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .admin-tabs-bar::-webkit-scrollbar { display: none; }
+  .admin-tab-btn { flex-shrink: 0; padding: 9px 13px; font-size: 0.66rem; }
+  .admin-inv-grid { grid-template-columns: 1fr; }
+
+  /* Mobile Dossier, Engraving & Drawers */
+  .modal-backdrop { padding: 8px; }
+  .modal-panel { max-height: 94svh; }
+  .dossier-visual { padding: 18px; }
+  .dossier-real-photo { max-height: 220px; }
+  .dossier-info { padding: 16px; }
+  .specs-table { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .engraving-studio-box { grid-template-columns: 76px 1fr; gap: 10px; padding: 10px; }
+  .caseback-medallion { width: 72px; height: 72px; }
+  .drawer-panel { width: 100vw; }
+  .ai-pref-strip { grid-template-columns: 1fr 1fr; padding: 10px 14px; }
+
+  /* Compact Bottom Corner Controls on Mobile */
+  .floating-ai-orb {
+    right: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 50px;
+    height: 50px;
+  }
+  .floating-scroll-top {
+    right: 19px;
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 60px);
+    width: 40px;
+    height: 40px;
+  }
+  .floating-admin-btn {
+    left: 14px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .floating-admin-btn .admin-btn-lbl { display: none; }
+}
+
+@media (max-width: 460px) {
+  .brand-crest .submark { display: none; }
+  .brand-crest .wordmark { font-size: 0.86rem; letter-spacing: 0.14em; }
+  .brand-crest-row { gap: 7px; }
+  .brand-crest-row svg, .brand-crest-row img { width: 26px !important; height: 26px !important; }
+  .live-clock-unit { padding: 0 6px; }
+  .live-clock-unit .lc-time { font-size: 0.68rem; }
+  .medallion-btn { width: 82px; height: 82px; }
+  .medallion-orbit-outer { inset: -8px; }
+  .header-brand .wm { font-size: 0.8rem; letter-spacing: 0.1em; }
+  .world-tab { padding: 5px 7px; font-size: 0.6rem; }
+  .header-center-mockup { padding: 4px 10px 4px 5px; }
+  .header-center-mockup .mockup-title { font-size: 0.58rem; }
+  .experience-box { padding: 20px 16px; }
+  .maison-stat-box { padding: 14px 12px; }
+  .maison-stat-box .stat-num { font-size: 1.55rem; }
+}
+
