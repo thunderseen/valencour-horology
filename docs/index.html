@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison Valencour Genève — Haute Horlogerie | Men's & Women's Luxury Watches</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a0c10'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23caa45b' stroke-width='2'/%3E%3Cpath d='M16 10v6l4 2.5' fill='none' stroke='%23e3c27d' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <meta name="description" content="Maison Valencour Genève luxury Swiss watches for Men and Women. Explore 51 haute horlogerie timepieces, customize body tone and watches in the interactive Wrist Mockup Studio, and discover high-demand pieces with our AI Watch Concierge API." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body class="theme-men">
+  <!-- Main SPA Mount -->
+  <div id="appRoot"></div>
+
+  <!-- WRIST MOCKUP STUDIO MODAL (Accessible via Center Icon on Every Page) -->
+  <div id="mockupModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Wrist Mockup Studio">
+    <div class="modal-panel mockup-modal" id="mockupModalContent"></div>
+  </div>
+
+  <!-- WATCH HOROLOGY DOSSIER MODAL -->
+  <div id="dossierModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Timepiece Dossier">
+    <div class="modal-panel dossier-modal" id="dossierModalContent"></div>
+  </div>
+
+  <!-- COMPARE MODAL -->
+  <div id="compareModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Compare Timepieces">
+    <div class="modal-panel dossier-modal" id="compareModalContent"></div>
+  </div>
+
+  <!-- PRIVATE SALON APPOINTMENT MODAL -->
+  <div id="salonModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Private Salon Appointment">
+    <div class="modal-panel" style="max-width:560px;" id="salonModalContent"></div>
+  </div>
+
+  <!-- AI WATCH CONCIERGE & DEMAND API DRAWER -->
+  <div id="aiDrawerBackdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="AI Horology Concierge">
+    <div class="drawer-panel" id="aiDrawerContent"></div>
+  </div>
+
+  <!-- SHOPPING BAG & WISHLIST DRAWER -->
+  <div id="bagDrawerBackdrop" class="drawer-backdrop" role="dialog" aria-modal="true" aria-label="Shopping Bag & Vault">
+    <div class="drawer-panel" id="bagDrawerContent"></div>
+  </div>
+
+  <!-- FLOATING COMPARE TRAY -->
+  <div id="compareTrayRoot"></div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./js/catalog.js"></script>
+  <script src="./js/watchRenderer.js"></script>
+  <script src="./js/wristMockup.js"></script>
+  <script src="./js/aiConcierge.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

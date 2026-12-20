@@ -1,0 +1,12 @@
+{
+  "name": "valencour-horology",
+  "version": "1.0.0",
+  "description": "Maison Valencour Genève — Luxury Men's & Women's Horology E-Commerce, Interactive Wrist Mockup Studio, and AI Demand Concierge API",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["luxury-watches", "horology", "ecommerce", "wrist-mockup", "ai-api"],
+  "license": "MIT"
+}
