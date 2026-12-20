@@ -331,10 +331,10 @@
       ctx.restore();
     }
 
-    // 2. Pixel-Aligned Real Wrist Coordinates
+    // 2. Pixel-Aligned Real Wrist Coordinates (calibrated to exact real Men's & Women's studio photos)
     const isMen = state.gender === 'men';
-    const wristX = w * (0.415 + (state.wristOffset || 0) * 0.0022);
-    const wristY = h * 0.514;
+    const wristX = w * ((isMen ? 0.415 : 0.398) + (state.wristOffset || 0) * 0.0022);
+    const wristY = h * (isMen ? 0.514 : 0.511);
     const wristHalf = h * (isMen ? 0.141 : 0.122);
 
     if (state.companionJewelry) {
